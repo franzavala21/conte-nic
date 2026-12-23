@@ -18,6 +18,22 @@ También se puede publicar con **GitHub Pages** (Settings → Pages → Deploy f
 - `docs/modelo-de-datos.html`: diagrama interactivo de las tablas y sus relaciones, recorrido de un pedido, datos que se calculan y cómo se importa el Excel.
 - `db/schema.prisma`: el mismo modelo en Prisma (PostgreSQL), validado. La conexión va en `prisma.config.ts` (variable `DATABASE_URL` en un `.env`).
 
+## Versión 7 · respuestas del 19/11, dudas de Mili (4/12) y anotaciones del 16/12
+
+- **Tablero del día**: arriba, cómo arranca cada camión (sin tacho, con tacho lleno o con tacho vacío ya descargado), según cómo terminó el día anterior. Un retiro de fin de día queda en el camión hasta la entrega del día siguiente ("Retiro que queda para mañana" y opción "En el camión" al vincular). Foto de la entrega obligatoria. Botón para mandar la orden al grupo de WhatsApp del chofer o copiarla. Filas de servicios con el color de cada servicio.
+- **Pendiente de ayer** lo marca Ventas al cambiar la fecha por un problema de la empresa; **Primera hora** la marca Ventas al agendar. Al agendar un contenedor: **carga pesada o liviana** (pesada por defecto).
+- **Retiros anticipados**: Ventas los autoriza y Logística ya los ve para retirar.
+- **Basurales**: costo fijo por descarga, convenio (Salsipuedes) con el ahorro calculado, y 0, 1 o 2 ingresos cobrados por descarga (tachos encimados).
+- **Pagos**: un pago se puede repartir en varias formas (efectivo + Shell). Se ve el comprobante de la transferencia. **Shell** reemplaza a YPF, con proveedores de combustible y su cuenta corriente.
+- **Servicios y cuentas**: Administración agrega servicios y cuentas de cobro a mano.
+- **Autorizaciones**: si Ventas cambia un precio, queda pendiente hasta que Administración lo autoriza. Cancelar un pedido pide motivo opcional.
+- **Inicio**: autorizaciones pendientes, indicadores del día contra el día anterior, cambios del día y **resumen semanal en PDF** para Camilo.
+- **Historial** filtrado por fecha y "solo lo importante".
+- **Clientes**: no se eliminan si tienen pedidos; un cliente con el mismo nombre no se puede cargar dos veces.
+- **Sueldos**: comisión fija por contenedor y variable para los demás servicios (se carga en el cierre), extras, Chucky y Alambre por día trabajado, totales en efectivo y transferencia, resumen semanal en PDF y adelantos por día en el PDF de cada empleado.
+- **Administración**: devolución de dinero y corrección del contenedor entregado.
+- **Contenedores**: columna Chofer (también en la descarga). **Choferes**: el contador es solo de contenedores y los otros servicios aparecen aparte.
+
 ## Versión 6 · reunión del 04/11
 
 - **Tablero del día (Logística)** rediseñado: pestañas Todos, Sin asignar, una por chofer (Gustavo naranja, Nico verde, Chucky azul, Alambre fucsia) y Realizados hoy. Prioridad (Pendiente de ayer, Primera hora, Normal), colores por zona como los usa Lucía, viajes de agua en celeste fuerte y filas que se arrastran para ordenar.

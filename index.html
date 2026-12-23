@@ -1331,6 +1331,24 @@ tr.done-row td:first-child b{color:var(--ok)}
 .rep-grid .wide2{grid-column:1/-1}
 @media (max-width:1100px){.su-grid{grid-template-columns:minmax(0,1fr)}.cards5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.tiles3x{grid-template-columns:minmax(0,1fr)}.cards5{grid-template-columns:repeat(2,minmax(0,1fr))}.tbt{padding:7px 10px}}
+
+/* ---- v8 · 16/12 ---- */
+.sitbar{margin:0 0 14px}
+.sitgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sit{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--dc);border-radius:10px;background:var(--surface)}
+.sit-h{display:flex;align-items:center;gap:8px}.sit-h .dcol{width:10px;height:10px;border-radius:50%;background:var(--dc)}.sit .b{align-self:flex-start}.sit small{color:var(--muted);font-size:12.5px}.sit .plate{margin-left:auto}
+tr.svc-row>td{background:color-mix(in srgb,var(--rc) 20%,var(--surface))}
+.pyrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.rc-link{display:inline-flex;align-items:center;gap:5px;color:var(--info);font-size:13.5px}.rc-link .ic{width:15px;height:15px}
+.rcpt{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.rcpt .rc-amt{font:600 34px var(--f-cond)}
+.su-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+tr.varrow>td{background:var(--warn-bg)}
+.svminis{display:flex;flex-wrap:wrap;gap:6px}
+.svmini{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid color-mix(in srgb,var(--sc) 55%,var(--line));background:color-mix(in srgb,var(--sc) 12%,var(--surface))}
+table.ind td:first-child{font-weight:600}
+@media (max-width:900px){.sitgrid,.su-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.pyrow{grid-template-columns:minmax(0,1fr)}}
+:root{--acc:var(--accent)}
 </style></head><body>
 
 <div id="app"></div>
@@ -1897,7 +1915,7 @@ function vInicio(){
  <section class="block"><div class="sechead"><h2 class="sec">Resumen ${S.period==='hoy'?'del día':PLBL[S.period]}</h2></div><div class="tiles tiles7">
   ${tile('doc','Pedidos',st.pedidos,'agendados',go('agenda'),false,true)}
   ${tile('swap','Transf SAS',compact(pt.SAS.v),`${pt.SAS.n} pagos`,go('pagos','pf.m','Transf SAS'),false,true)}
-  ${tile('swap','Transf YPF',compact(pt.YPF.v),`${pt.YPF.n} pagos`,go('pagos','pf.m','Transf YPF'),false,true)}
+  ${tile('swap','Transf Shell',compact(pt.Shell.v),`${pt.Shell.n} pagos`,go('pagos','pf.m','Transf Shell'),false,true)}
   ${tile('swap','Transf Otro',compact(pt.Otro.v),`${pt.Otro.n} pagos`,go('pagos','pf.m','Transf Otro'),false,true)}
   ${tile('coins','Efectivo',compact(pt.Efectivo.v),`${pt.Efectivo.n} pagos`,go('pagos','pf.m','Efectivo'),false,true)}
   ${tile('users','Deudores',pt.deud.n,`${compact(pt.deud.v)} a hoy`,go('pagos','pf.st','deud'),false,true)}
@@ -1913,7 +1931,7 @@ function vInicio(){
  <section class="block"><div class="sechead"><h2 class="sec">Basurales · cantidad de viajes</h2><span>${PLBL[S.period]}</span></div><div class="tiles tiles4">
   ${BASURALES.map(bn=>tile('bin','B. '+bn,st.bas[bn],'viajes',go('basurales'),false,true)).join('')}
  </div></section>
- <section class="block"><div class="sechead"><h2 class="sec">Combustible</h2><span>Saldo cuenta YPF: <b style="color:var(--ink)">${money(ypfSaldo())}</b></span></div><div class="fuel">
+ <section class="block"><div class="sechead"><h2 class="sec">Combustible</h2><span>Saldo cuenta Shell: <b style="color:var(--ink)">${money(ypfSaldo())}</b></span></div><div class="fuel">
   ${DB.drivers.map(d=>{const x=ft[d.id]||{l:0,v:0,n:0};return `<button class="fcard" style="border-left-color:var(--${d.cls});text-align:left;cursor:pointer" data-act="goView" data-v="combustible"><span class="h">${ico('user')}${esc(d.name)} <small>${x.n} cargas · ${d.plates.join(', ')}</small></span><span class="v"><span><span>${ic('fuel')}Litros cargados</span><b>${num(x.l,0)} L</b></span><span><span>${ic('card')}Importe pagado</span><b>${money(x.v)}</b></span></span></button>`}).join('')}
  </div></section>`;
 }
@@ -1992,7 +2010,7 @@ function vTab(){
 function vChof(){
  const[a,b]=range(S.dp),st=stats(a,b),ft=fuelTot(a,b);
  const svcOf=dId=>{const r=[];DB.ops.forEach(o=>{if(o.status==='Cancelado'||o.type==='Extensión')return;
-  if(o.driverId===dId&&inRange(o.delDay,a,b))r.push({d:o.delDay,m:o.delMin,t:o.type==='Recambio'?'Recambio':o.type==='Movimiento'?'Movimiento':'Entrega',o,lugar:`${aline(addr(o)).split(',')[0]} · ${addr(o).loc}`});
+  if(o.driverId===dId&&inRange(o.delDay,a,b))r.push({d:o.delDay,m:o.delMin,t:o.type==='Recambio'?'Recambio':o.type==='Movimiento'?'Movimiento':o.type==='Servicio'?o.svc:'Entrega',o,lugar:`${aline(addr(o)).split(',')[0]} · ${addr(o).loc}`});
   if(o.pickDriverId===dId&&inRange(o.pickDay,a,b)){if(!o.closedByRecambio)r.push({d:o.pickDay,m:o.pickMin,t:'Retiro',o,lugar:`${aline(addr(o)).split(',')[0]} · ${addr(o).loc}`});if(o.basural)r.push({d:o.pickDay,m:o.dumpMin!=null?o.dumpMin:o.pickMin+30,t:'Basural',o,lugar:'B. '+o.basural})}});
   return r.sort((x,y)=>(x.d*1440+x.m)-(y.d*1440+y.m))};
  const all=Object.fromEntries(DB.drivers.map(d=>[d.id,svcOf(d.id)]));
@@ -2495,7 +2513,7 @@ function vPagos(){
  return pageHead('Pagos','Cobros por pedido: efectivo, transferencias SAS, YPF u otra cuenta, y Chamba')+`
  <div class="filters">${chips('pf.when',[['hoy','Hoy'],['semana','Esta semana'],['mes','Este mes'],['todas','Todas']],f.when)}<label class="chip ${f.when==='fecha'?'on':''}" style="gap:8px">${ic('cal')}Día<input type="date" id="pfd" data-f="pfday" value="${dOut(f.day)}" style="border:0;background:transparent;color:inherit;font:inherit;min-height:0" aria-label="Elegir día"></label></div>
  ${can.verify()?netoBlock(...pfRange()):''}
- <div class="tiles tiles7 block">${[['Transf SAS',pt.SAS],['Transf YPF',pt.YPF],['Transf Otro',pt.Otro],['Efectivo',pt.Efectivo],['Chamba',pt.Chamba]].map(([l,x])=>`<button class="tile sm ${f.m===l?'dark':''}" data-act="set" data-k="pf.m" data-v="${f.m===l?'':l}"><span class="tl-l">${ico(l==='Efectivo'?'coins':l==='Chamba'?'truck':'swap')}${l}</span><span class="tl-n">${compact(x.v)}</span><small>${x.n} ${l==='Chamba'?'pedidos':'pagos'}</small></button>`).join('')}
+ <div class="tiles tiles7 block">${[['Transf SAS',pt.SAS],['Transf Shell',pt.Shell],['Transf YPF',pt.YPF],['Transf Otro',pt.Otro],['Efectivo',pt.Efectivo],['Chamba',pt.Chamba]].map(([l,x])=>`<button class="tile sm ${f.m===l?'dark':''}" data-act="set" data-k="pf.m" data-v="${f.m===l?'':l}"><span class="tl-l">${ico(l==='Efectivo'?'coins':l==='Chamba'?'truck':'swap')}${l}</span><span class="tl-n">${compact(x.v)}</span><small>${x.n} ${l==='Chamba'?'pedidos':'pagos'}</small></button>`).join('')}
   <button class="tile sm ${f.st==='deud'?'dark':''}" data-act="set" data-k="pf.st" data-v="${f.st==='deud'?'':'deud'}"><span class="tl-l">${ico('users')}Deudores</span><span class="tl-n">${pt.deud.n}</span><small>${compact(pt.deud.v)} a hoy</small></button></div>
  <div class="filters"><div class="chips">${chip('','Todos')}${chip('Por verificar','Por verificar')}${chip('Verificado','Verificado')}${chip('Cobrado','Cobrado')}${chip('Pendiente','Pendiente')}${chip('Vencido','Vencido')}</div></div>
  <div class="filters"><input class="inp grow" id="pfq" data-f="pf.q" value="${esc(f.q)}" placeholder="Buscar por cliente o número" aria-label="Buscar pago"><select class="sel" id="pfm" data-f="pf.m" aria-label="Forma de pago"><option value="">Todas las formas de pago</option>${PMETH.map(m=>`<option ${f.m===m?'selected':''}>${m}</option>`).join('')}</select></div>
@@ -2528,7 +2546,7 @@ function vRep(){
   <section class="panel"><h3>Por chofer</h3>${hbars(DB.drivers.map(d=>{const x=st.byDrv[d.id];return{l:esc(d.name),v:x.ent+x.rec+x.mov+x.ret}}))}</section>
   <section class="panel"><h3>Por localidad <small>entregas</small></h3>${locs.length?hbars(locs):'<p class="muted">Sin entregas en el período.</p>'}</section>
   <section class="panel"><h3>Contenedores <small>ubicación actual</small></h3><div class="stack">${segs.map(s=>`<i class="bg-${s[1]==='acc'?'warn':s[1]==='rep'?'rep':s[1]}" style="flex:${s[2]}" title="${s[0]}: ${s[2]}"></i>`).join('')}</div><div class="kv" style="margin-top:14px"><div class="kv-row"><span class="l">Total</span><b>${DB.containers.length}</b></div>${segs.map(s=>`<div class="kv-row"><span class="l">${s[0]}</span><b>${s[2]}</b></div>`).join('')}</div></section>
-  <section class="panel"><h3>Cobros por cuenta</h3>${hbars([['Transf SAS',pt.SAS.v],['Transf YPF',pt.YPF.v],['Transf Otro',pt.Otro.v],['Efectivo',pt.Efectivo.v]].map(([l,v])=>({l,v})),compact)}<div class="kv" style="margin-top:10px"><div class="kv-row"><span class="l">Facturado (entregas del período)</span><b>${compact(st.facturado)}</b></div><div class="kv-row"><span class="l">Deuda a hoy</span><b style="color:var(--bad)">${compact(pt.deud.v)}</b></div></div></section>
+  <section class="panel"><h3>Cobros por cuenta</h3>${hbars([['Transf SAS',pt.SAS.v],['Transf Shell',pt.Shell.v],['Transf YPF',pt.YPF.v],['Transf Otro',pt.Otro.v],['Efectivo',pt.Efectivo.v]].map(([l,v])=>({l,v})),compact)}<div class="kv" style="margin-top:10px"><div class="kv-row"><span class="l">Facturado (entregas del período)</span><b>${compact(st.facturado)}</b></div><div class="kv-row"><span class="l">Deuda a hoy</span><b style="color:var(--bad)">${compact(pt.deud.v)}</b></div></div></section>
  </div>`;
 }
 function vUsers(){
@@ -2717,7 +2735,7 @@ function vEstado(){
 }
 
 /* ---------- Caja diaria ---------- */
-const isCashOp=o=>o.payMethod==='Efectivo'&&o.paid>0&&o.payDay!=null&&o.status!=='Cancelado';
+let isCashOp=o=>o.payMethod==='Efectivo'&&o.paid>0&&o.payDay!=null&&o.status!=='Cancelado';
 const cajaWho=o=>!o.cashAt||o.cashAt==='Oficina'?'Oficina':o.driverId?dname(o.driverId):((DB.drivers.find(d=>d.plates.includes(o.cashAt))||{}).name||o.cashAt);
 const cajaOut=d=>[...DB.exp.filter(x=>x.day===d&&x.medio==='Efectivo · Oficina').map(x=>({day:d,t:x.desc||x.sub,k:x.sub,v:x.amount})),...(DB.compras||[]).filter(x=>x.day===d&&x.medio==='Efectivo · Oficina').map(x=>({day:d,t:'Compra: '+x.detalle,k:'Compra',v:x.amount})),...DB.pay.filter(p=>p.day===d&&p.cash).map(p=>({day:d,t:`Sueldo ${DB.emps.find(e=>e.id===p.empId).name}`,k:'Sueldo',v:p.cash}))];
 const cajaEgr=d=>cajaOut(d).reduce((s,x)=>s+x.v,0);
@@ -2733,7 +2751,7 @@ const remTxt=o=>o.remito?`REM ${o.remito}`:'—';
 function vCaja(){
  const c=S.cj,[a,b]=cjRange(),single=a===b,D=cajaData(a,b),{list,pend}=D,q=norm(c.q);
  const rows=list.filter(o=>(!c.who||cajaWho(o)===c.who)&&(!c.st||(c.st==='sin')===pend(o))&&(!q||norm(cust(o).name).includes(q)||String(o.remito||'').includes(q))).sort((x,y)=>x.payDay-y.payDay||x.payMin-y.payMin);
- const sum=l=>l.reduce((s,o)=>s+o.paid,0),pendL=list.filter(pend),rendL=list.filter(o=>!pend(o));
+ const sum=l=>l.reduce((s,o)=>s+cashAmt(o),0),pendL=list.filter(pend),rendL=list.filter(o=>!pend(o));
  const sel=c.sel.map(O).filter(o=>o&&rows.includes(o)),selT=sum(sel);
  const per=l=>l.length===1?'1 cobro':`${l.length} cobros`;
  const w0=weekStart(c.day),closed=single&&DB.cierres[a];
@@ -2773,7 +2791,7 @@ function vCaja(){
  </aside></div>`;
 }
 function cajaExport(fmt,a,b){
- const D=cajaData(a,b),l=D.list.filter(o=>inRange(o.payDay,a,b)||D.pend(o)).sort((x,y)=>x.payDay-y.payDay||x.payMin-y.payMin),sum=x=>x.reduce((s,o)=>s+o.paid,0);
+ const D=cajaData(a,b),l=D.list.filter(o=>inRange(o.payDay,a,b)||D.pend(o)).sort((x,y)=>x.payDay-y.payDay||x.payMin-y.payMin),sum=x=>x.reduce((s,o)=>s+cashAmt(o),0);
  const rows=l.map(o=>[fd(o.payDay),fmin(o.payMin),cust(o).name,o.type==='Servicio'?o.svc+' · '+svcQty(o):svcLine(o),remTxt(o),cajaWho(o),o.paid,D.pend(o)?'Sin rendir':'Rendido',o.rend&&!D.pend(o)?`${fs(o.rend.day)} ${fmin(o.rend.min)}`:'',o.rend&&!D.pend(o)?o.rend.by:'']);
  return exportTable({fmt,landscape:true,file:`caja-${dOut(a)}${a!==b?'_'+dOut(b):''}`,title:`Caja · ${a===b?fd(a):fd(a)+' al '+fd(b)}`,
   sub:`Cobrado en efectivo ${money(sum(l))} · Rendido ${money(sum(l.filter(o=>!D.pend(o))))} · Pendiente ${money(sum(l.filter(D.pend)))} · Saldo anterior ${money(D.ini)} · Egresos ${money(D.egr)}${D.dep?' · Depositado '+money(D.dep):''} · Disponible ${money(D.disp)}`,
@@ -3319,7 +3337,7 @@ function chDetail(cl){
   const key=who==='Oficina'?`${d}|O|${o.id}`:`${d}|${who}`;(g[key]=g[key]||{d,who,os:[]}).os.push(o)});
  Object.values(g).sort((a,b)=>a.d-b.d).forEach(x=>{
   const last=Math.max(...x.os.map(o=>o.payMin)),min=x.who==='Oficina'?last:x.d===TODAY?Math.min(SIMNOW-5,last+ri(15,60)):ri(17*60+30,19*60+30);
-  const r={id:++rid,day:x.d,min,who:x.who,opIds:x.os.map(o=>o.id),amount:x.os.reduce((s,o)=>s+o.paid,0),by:x.who==='Oficina'?pick(['Belén','Lucía']):pick(['Belén','Belén','Mili'])};
+  const r={id:++rid,day:x.d,min,who:x.who,opIds:x.os.map(o=>o.id),amount:x.os.reduce((s,o)=>s+cashAmt(o),0),by:x.who==='Oficina'?pick(['Belén','Lucía']):pick(['Belén','Belén','Mili'])};
   DB.rends.push(r);x.os.forEach(o=>o.rend={day:r.day,min:r.min,by:r.by,rid:r.id})});
  DB.seq.rend=rid;
  let s=DB.cfg.cajaStart;
@@ -3518,9 +3536,9 @@ const ACT={
  cjDay:d=>{S.cj.day=+d.v;S.cj.when='dia';S.cj.sel=[];render()},
  cjWho:d=>{S.cj.who=S.cj.who===d.v?'':d.v;S.cj.sel=[];render()},
  cjRend:()=>{const ids=S.cj.sel.map(O).filter(o=>o&&(!o.rend)),g={};if(!ids.length)return;ids.forEach(o=>(g[cajaWho(o)]=g[cajaWho(o)]||[]).push(o));const m=nowMin();
-  Object.entries(g).forEach(([who,os])=>{const r={id:++DB.seq.rend,day:TODAY,min:m,who,opIds:os.map(o=>o.id),amount:os.reduce((s,o)=>s+o.paid,0),by:S.user.name};DB.rends.push(r);os.forEach(o=>o.rend={day:TODAY,min:m,by:S.user.name,rid:r.id});
+  Object.entries(g).forEach(([who,os])=>{const r={id:++DB.seq.rend,day:TODAY,min:m,who,opIds:os.map(o=>o.id),amount:os.reduce((s,o)=>s+cashAmt(o),0),by:S.user.name};DB.rends.push(r);os.forEach(o=>o.rend={day:TODAY,min:m,by:S.user.name,rid:r.id});
    audNow(`${S.user.name} recibió la rendición de ${who}: ${money(r.amount)} (${os.map(o=>remTxt(o)).join(', ')})`)});
-  const t=ids.reduce((s,o)=>s+o.paid,0);S.cj.sel=[];render();toast(`Rendición confirmada: ${money(t)}.`)},
+  const t=ids.reduce((s,o)=>s+cashAmt(o),0);S.cj.sel=[];render();toast(`Rendición confirmada: ${money(t)}.`)},
  cjUnrend:()=>{const os=S.cj.sel.map(O).filter(o=>o&&o.rend);if(!os.length)return;const lock=os.find(o=>DB.cierres[o.rend.day]);if(lock)return toast(`El día ${fs(lock.rend.day)} ya está cerrado: no se puede cambiar.`);
   os.forEach(o=>{const r=DB.rends.find(x=>x.id===o.rend.rid);if(r){r.opIds=r.opIds.filter(id=>id!==o.id);r.amount-=o.paid;if(!r.opIds.length)DB.rends.splice(DB.rends.indexOf(r),1)}o.rend=null});
   audNow(`${S.user.name} marcó como no rendidos ${os.map(o=>remTxt(o)).join(', ')}`);S.cj.sel=[];render();toast(`${os.length} cobro${os.length>1?'s':''} vuelve${os.length>1?'n':''} a pendiente.`)},
@@ -3783,7 +3801,7 @@ function stkCalc(k){const S0=DB.stk[k],uses=stkUses(k),lots=S0.buys.slice().sort
  uses.forEach(u=>{const l=lots.find(x=>x.left>0&&x.b.day<=u.day)||lots.find(x=>x.left>0);if(l){l.left--;u.cost=l.b.unit}else u.cost=(lots[lots.length-1]||{b:{unit:0}}).b.unit});
  const bought=S0.buys.reduce((s,b)=>s+b.qty,0),adj=S0.adj.reduce((s,a)=>s+a.qty,0);
  return{uses,bought,used:uses.length,adj,avail:bought+adj-uses.length}}
-const basUnit=(b,day)=>{const l=DB.basCost.filter(x=>x.bas===b&&x.from<=day).sort((x,y)=>y.from-x.from)[0];return l?l.unit:0};
+let basUnit=(b,day)=>{const l=DB.basCost.filter(x=>x.bas===b&&x.from<=day).sort((x,y)=>y.from-x.from)[0];return l?l.unit:0};
 /* costo de un viaje al basural (por contenedor descargado) */
 function tripCost(o){if(!o.basural)return 0;const n=Math.max(1,o.cids.length);if(o.basural==='Villa Allende'){const u=(stkCalc('va').uses).filter(x=>x.o===o);return u.reduce((s,x)=>s+(x.cost||0),0)}return basUnit(o.basural,o.pickDay)*n}
 const stkC=k=>stkCalc(k);
@@ -3873,7 +3891,7 @@ function tbOps(){const day=tbDay(),F=o=>lbMatch(o,S.tb.loc,S.tb.barrio)&&(!S.tb.
  l.forEach(o=>{if(!DB.tbOrd.includes(o.id))DB.tbOrd.push(o.id)});
  return l.sort((a,b)=>DB.tbOrd.indexOf(a.id)-DB.tbOrd.indexOf(b.id))}
 const tbDone=()=>S.lday?[]:DB.ops.filter(o=>o.delDay===TODAY&&o.status==='Realizado'&&o.type!=='Extensión'&&lbMatch(o,S.tb.loc,S.tb.barrio)).sort((a,b)=>b.delMin-a.delMin);
-const prioOf=o=>o.reqDay<TODAY?'Pendiente de ayer':o.prio==='Primera hora'?'Primera hora':'Normal';
+let prioOf=o=>o.reqDay<TODAY?'Pendiente de ayer':o.prio==='Primera hora'?'Primera hora':'Normal';
 const PRIO_B={'Pendiente de ayer':'bad','Primera hora':'warn','Normal':'off'};
 function tbStage(o){if(o.status==='Realizado')return 'done';if(isSvcLike(o))return o.driverId?'svc':'none';if(!o.driverId)return 'none';if(!o.link)return 'link';if(o.link.src==='ret'&&!o.flow.ret)return 'ret';if(o.link.src==='ret'&&!o.flow.desc)return 'desc';return 'ent'}
 const tbLast=o=>Math.max(o.asgMin||0,(o.flow&&o.flow.ret&&o.flow.ret.min)||0,(o.flow&&o.flow.desc&&o.flow.desc.min)||0);
@@ -3886,7 +3904,7 @@ function cobro(o){
  if(o.paid>=o.price)return['No cobrar','ok',o.payMethod==='Transferencia'?'Verificado':'Pagado'];
  return['No cobrar','off',`Transf ${o.payAcct||''} · a verificar`]}
 const cobroCell=o=>{const[t,k,s]=cobro(o);return `<b class="${k==='warn'?'late-ish':''}">${t}</b>${s?`<span class="sub">${esc(s)}</span>`:''}`};
-const svcTxt=o=>o.type==='Servicio'?`${o.svc}${o.svc==='Viaje de agua'?` · ${num(o.lit||10000)} L`:''}`:o.type==='Movimiento'?'Movimiento en obra':`${o.type==='Recambio'?'Recambio':'Entrega'} ${o.qty>1?o.qty+'× ':''}${o.size} m³`;
+let svcTxt=o=>o.type==='Servicio'?`${o.svc}${o.svc==='Viaje de agua'?` · ${num(o.lit||10000)} L`:''}`:o.type==='Movimiento'?'Movimiento en obra':`${o.type==='Recambio'?'Recambio':'Entrega'} ${o.qty>1?o.qty+'× ':''}${o.size} m³`;
 const drvSel=o=>`<select class="sel sm tb-drv" data-chg="tbDrv" data-id="${o.id}" aria-label="Chofer del pedido ${opn(o.id)}" style="${o.driverId?`border-color:${DCOL[o.driverId]};color:${DCOL[o.driverId]};font-weight:700`:''}"><option value="">Sin asignar</option>${DB.drivers.map(d=>`<option value="${d.id}" ${o.driverId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`;
 const grip=(o,i,n)=>`<span class="grip" title="Arrastrá para cambiar el orden">${ic('grip')}</span><span class="mv"><button class="btn icon xs" data-act="tbMove" data-id="${o.id}" data-d="-1" ${i===0?'disabled':''} aria-label="Subir">▲</button><button class="btn icon xs" data-act="tbMove" data-id="${o.id}" data-d="1" ${i===n-1?'disabled':''} aria-label="Bajar">▼</button></span>`;
 function linkCell(o){const st=tbStage(o),L=o.link;
@@ -4245,7 +4263,7 @@ Object.assign(ACT,{chqAv:d=>{DB.cfg.chqAv[d.k]=d.v;render()},chqAvTest:()=>{cons
 Object.assign(LIVE,{chqAvDias:t=>{DB.cfg.chqAv.dias=+t.value;render()},chqAvD1:t=>{DB.cfg.chqAv.dia1=t.checked},chqAvP:t=>{DB.cfg.chqAv.dest[+t.dataset.k].on=t.checked;render()}});
 /* Inicio: dinero en caja para todos; cheques por vencer en rojo para Administración */
 const _vInicio=vInicio;
-VIEWS.inicio=()=>{const h=_vInicio(),i=h.indexOf('</header>')+9,D=cajaData(TODAY,TODAY),pend=D.list.filter(D.pend).reduce((s,o)=>s+o.paid,0);
+VIEWS.inicio=()=>{const h=_vInicio(),i=h.indexOf('</header>')+9,D=cajaData(TODAY,TODAY),pend=D.list.filter(D.pend).reduce((s,o)=>s+cashAmt(o),0);
  let x=`<section class="block"><div class="tiles tiles3x">${tile('coins','Dinero en caja ahora',money(D.disp),`${pend?money(pend)+' en manos de choferes, sin rendir':'todo rendido'}`,inR('Administración','Ventas')?'data-act="goView" data-v="caja"':'',true)}`;
  if(inR('Administración','Logística')){const late=tbOps().filter(tbLate).length,sin=DB.ops.filter(o=>preDel(o)&&!o.driverId&&o.reqDay<=TODAY&&o.status!=='Cancelado'&&o.type!=='Extensión').length;x+=tile('truck','Tablero del día',`${sin} sin asignar`,late?`<span class="late">${late} con carga incompleta</span>`:'todo al día','data-act="goView" data-v="tablero"')}
  const ob=DB.obradores.filter(o=>obFlag(o)).length;x+=tile('home2','Obradores',`${DB.obradores.filter(o=>o.state==='Alquilado').length} alquilados`,ob?`<span class="late">${ob} por vencer o vencidos</span>`:'ninguno por vencer','data-act="goView" data-v="obradores"');
@@ -4406,6 +4424,376 @@ function vRep2(){const h=vRep(),[a,b]=range(S.period),ms=monthStart(TODAY);
   <section class="panel"><h3>Top 5 barrios <small>${PLBL[S.period]} · contenedores</small></h3>${top5.length?hbars(top5.map(r=>({l:esc(r.l),v:r.v}))):'<p class="muted">Sin entregas.</p>'}</section></div>`;
  return h+add}
 VIEWS.reportes=vRep2;
+
+
+/* ============ v8 · preguntas 19/11, dudas de Mili 4/12 y anotaciones 16/12 ============ */
+ICONS.swap2=ICONS.swap2||'M7 7h11l-3-3M17 17H6l3 3';
+const SHELL_FROM=TODAY-25;
+/* ---------- cuentas y formas de pago: Shell reemplaza a YPF ---------- */
+if(!ACCTS.includes('Shell'))ACCTS.splice(1,0,'Shell');
+ACCT_L.Shell='Shell';
+DB.ops.forEach(o=>{if(o.payAcct==='YPF'&&o.payDay!=null&&o.payDay>=SHELL_FROM)o.payAcct='Shell'});
+DB.fuel.forEach(f=>{f.prov=f.day>=SHELL_FROM?'Shell':'YPF'});
+DB.provs=[{k:'Shell',name:'Shell',kind:'Combustible',open:0,openDay:SHELL_FROM,active:true},{k:'YPF',name:'YPF',kind:'Combustible',open:DB.ypfOpen,openDay:DB.ypfOpenDay,active:false,note:`Se dejó de usar el ${fd(SHELL_FROM)}`}];
+const accIn=(k,a,b)=>DB.ops.filter(o=>o.status!=='Cancelado'&&o.payDay!=null&&inRange(o.payDay,a,b)).flatMap(o=>payParts(o).filter(p=>p.m==='Transferencia'&&p.acct===k).map(p=>({o,v:p.amt})));
+function provSaldo(k){const p=DB.provs.find(x=>x.k===k);return p.open+accIn(k,-1e9,TODAY).reduce((s,x)=>s+x.v,0)-DB.fuel.filter(f=>f.prov===k).reduce((s,f)=>s+f.amount,0)}
+{const sh=DB.provs[0],need=-provSaldo('Shell');sh.open=Math.max(0,Math.ceil((need+350000)/1000)*1000)}
+ypfSaldo=()=>provSaldo('Shell');
+/* pago en varias formas: 60 en efectivo + 60 a Shell */
+function payParts(o){if(o.payParts&&o.payParts.length)return o.payParts;return o.paid>0?[{m:o.payMethod,acct:o.payMethod==='Transferencia'?(o.payAcct||'Otro'):null,cashAt:o.cashAt||null,amt:o.paid}]:[]}
+function cashAmt(o){return payParts(o).filter(p=>p.m==='Efectivo').reduce((s,p)=>s+p.amt,0)}
+const partLbl=p=>p.m==='Transferencia'?`Transf ${p.acct||'Otro'}`:p.m==='Efectivo'?`Efectivo${p.cashAt?' · '+p.cashAt:''}`:p.m;
+isCashOp=o=>cashAmt(o)>0&&o.payDay!=null&&o.status!=='Cancelado';
+payTot=function(a,b){const t={Efectivo:{n:0,v:0},Chamba:{n:0,v:0}};ACCTS.forEach(k=>t[k]={n:0,v:0});
+ DB.ops.forEach(o=>{if(o.status==='Cancelado')return;
+  if(o.paid>0&&inRange(o.payDay,a,b))payParts(o).forEach(p=>{const k=p.m==='Transferencia'?(p.acct||'Otro'):p.m==='Efectivo'?'Efectivo':null;if(k){t[k]=t[k]||{n:0,v:0};t[k].n++;t[k].v+=p.amt}});
+  if(o.payMethod==='Grupo Chamba'&&inRange(o.reqDay,a,b)){t.Chamba.n++;t.Chamba.v+=o.price}});
+ const deud=DB.ops.filter(o=>owed(o)>0);t.deud={n:new Set(deud.map(o=>o.customerId)).size,v:deud.reduce((s,o)=>s+owed(o),0),ops:deud.length};return t};
+/* ---------- combustible por proveedor ---------- */
+S.fp=S.fp||'Shell';
+function vComb2(){
+ const[a,b]=range(S.cp),pv=DB.provs.find(p=>p.k===S.fp)||DB.provs[0],tin=accIn(pv.k,a,b),vin=tin.reduce((s,x)=>s+x.v,0),fl=DB.fuel.filter(f=>f.prov===pv.k&&inRange(f.day,a,b)),fv=fl.reduce((s,f)=>s+f.amount,0),lt=fl.reduce((s,f)=>s+f.liters,0);
+ const mov=[...tin.map(x=>({d:x.o.payDay,m:x.o.payMin||0,k:'in',t:'Transferencia de cliente',det:`${cust(x.o).name} · ${opn(x.o.id)}`,l:null,v:x.v})),...fl.map(f=>({d:f.day,m:f.min,k:'out',t:'Carga de combustible',det:`${f.plate}${f.driverId?' · '+dname(f.driverId):''}`,l:f.liters,v:-f.amount}))].sort((x,y)=>(y.d*1440+y.m)-(x.d*1440+x.m));
+ const tabs=`<div class="vtabs">${DB.provs.map(p=>`<button class="${pv.k===p.k?'on':''}" data-act="set" data-k="fp" data-v="${esc(p.k)}">${ic('fuel')}<span><b>${esc(p.name)}</b><small>${p.active?'Saldo '+money(provSaldo(p.k)):esc(p.note||'Inactivo')}</small></span></button>`).join('')}${can.admin()?`<button data-act="provDlg">${ic('plus')}<span><b>Nuevo proveedor</b><small>con cuenta corriente</small></span></button>`:''}</div>`;
+ return pageHead('Combustible',`Cuenta corriente con ${esc(pv.name)}: lo que transfieren los clientes y lo que cargan los choferes`,`${chips('cp',[['hoy','Hoy'],['semana','Esta semana'],['mes','Este mes'],['todas','Todo']],S.cp)}${can.fuel()?`<button class="btn pri" data-act="fuelDlg">${ic('plus')}Registrar carga</button>`:''}`)+tabs+`
+ <div class="cards4"><div class="fig" style="background:var(--ink);color:var(--bg);border-color:var(--ink)"><span style="color:inherit;opacity:.75">Saldo cuenta ${esc(pv.name)} (a hoy)</span><b>${money(provSaldo(pv.k))}</b></div><div class="fig"><span>${ic('swap')}Transferido a ${esc(pv.name)}</span><b>${money(vin)}</b><small>${tin.length} pagos · ${PLBL[S.cp]}</small></div><div class="fig"><span>${ic('fuel')}Cargado</span><b>${money(fv)}</b><small>${PLBL[S.cp]}</small></div><div class="fig"><span>${ic('drop')}Litros</span><b>${num(lt,0)} L</b><small>${PLBL[S.cp]}</small></div></div>
+ <div class="fuel block">${DB.drivers.map(d=>{const x=fl.filter(f=>f.driverId===d.id);return `<div class="fcard" style="border-left-color:var(--${d.cls})"><span class="h">${ico('user')}${esc(d.name)} <small>${d.plates.join(', ')}</small></span><span class="v"><span><span>${ic('fuel')}Litros</span><b>${num(x.reduce((s,f)=>s+f.liters,0),0)} L</b></span><span><span>${ic('card')}Importe</span><b>${money(x.reduce((s,f)=>s+f.amount,0))}</b></span></span></div>`}).join('')}</div>
+ <h2 class="sec">Movimientos de la cuenta</h2>
+ <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Detalle</th><th class="r">Litros</th><th class="r">Monto</th></tr></thead><tbody>
+ ${mov.slice(0,200).map(x=>`<tr><td class="tnum">${fd(x.d)}${x.m?' '+fmin(x.m):''}</td><td>${x.k==='in'?badge('Ingreso',{Ingreso:'ok'}):badge('Carga',{Carga:'warn'})} ${x.t}</td><td>${esc(x.det)}</td><td class="r tnum">${x.l!=null?num(x.l,2)+' L':'—'}</td><td class="r tnum" style="color:var(--${x.v<0?'bad':'ok'})">${x.v<0?'− ':'+ '}${money(Math.abs(x.v))}</td></tr>`).join('')||`<tr><td colspan="5" class="empty">Sin movimientos en este período.</td></tr>`}
+ </tbody></table></div><p class="note">Saldo inicial de ${esc(pv.name)} en la demo: ${money(pv.open)} al ${fd(pv.openDay)}. Los choferes cargan en ${esc(DB.provs.find(p=>p.active).name)} desde el ${fd(SHELL_FROM)}.</p>`}
+VIEWS.combustible=vComb2;
+DIALOGS.prov=()=>`<div class="m-head"><div><p class="eyebrow">Combustible</p><h2>Nuevo proveedor</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><div class="fgrid"><label class="fld"><span>Nombre</span><input id="pv-n" placeholder="Ej.: Axion"></label><label class="fld"><span>Saldo inicial</span><input id="pv-o" inputmode="numeric" value="0"></label><label class="check full"><input type="checkbox" id="pv-a" checked> Los choferes cargan acá desde hoy (los demás quedan inactivos)</label></div><p class="note">Se suma también como cuenta de transferencia para los clientes.</p><div id="pv-err"></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="provSave">${ic('check')}Crear proveedor</button></div>`;
+const _fuelD=DIALOGS.fuel;
+DIALOGS.fuel=()=>_fuelD().replace('<p class="eyebrow">Cuenta YPF</p>',`<p class="eyebrow">Cuenta ${esc(DB.provs.find(p=>p.active).name)}</p>`).replace('<div class="fld full"><span>Chofer</span>',`<label class="fld full"><span>Proveedor</span><select id="fu-pv">${DB.provs.map(p=>`<option value="${esc(p.k)}" ${p.active?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><div class="fld full"><span>Chofer</span>`);
+const _saveFuel=ACT.saveFuel;
+ACT.saveFuel=d=>{const pv=byId('fu-pv')?byId('fu-pv').value:'Shell',n=DB.fuel.length;_saveFuel(d);if(DB.fuel.length>n){DB.fuel[DB.fuel.length-1].prov=pv;render()}};
+/* ---------- servicios y cuentas que se agregan a mano ---------- */
+DB.customSvc=[];
+function vAjustes(){return pageHead('Servicios y cuentas','Lo que se ofrece y dónde se cobra. Lo nuevo aparece al agendar pedidos y al registrar pagos.')+`
+ <div class="grid2"><section class="panel"><h3>Servicios <button class="btn sm" data-act="svcDlg">${ic('plus')}Agregar servicio</button></h3><div class="list">${Object.entries(SVCS).map(([k,s])=>`<div><span><span class="sw" style="background:${s.c}"></span><b>${esc(s.lbl)}</b><br><small>${s.u?'Se cobra por '+esc(s.u):'Contenedor (alquiler, recambio, movimiento, extensión)'}${s.p?' · precio de referencia '+money(s.p):''}</small></span>${DB.customSvc.includes(k)?'<span class="b acc">Nuevo</span>':''}</div>`).join('')}</div></section>
+ <section class="panel"><h3>Cuentas y formas de pago <button class="btn sm" data-act="acctDlg">${ic('plus')}Agregar cuenta</button></h3><div class="list"><div><span><b>Efectivo</b><br><small>Oficina o el camión que cobró</small></span></div>${ACCTS.map(k=>`<div><span><b>Transferencia · ${esc(ACCT_L[k]||k)}</b><br><small>${DB.provs.some(p=>p.k===k)?'También es cuenta corriente de combustible':k==='SAS'?'Cuenta principal':'Cuenta de transferencia'}</small></span></div>`).join('')}<div><span><b>Grupo Chamba</b><br><small>Se liquida por quincena</small></span></div></div><p class="note">Un pago se puede repartir entre varias formas (ej.: $60.000 en efectivo y $60.000 a Shell).</p></section></div>`}
+VIEWS.ajustes=vAjustes;
+NAV.splice(NAV.findIndex(n=>n.id==='usuarios'),0,{id:'ajustes',l:'Servicios y cuentas',i:'cog',r:ADM,g:NAV.find(n=>n.id==='usuarios').g});
+DIALOGS.svcnew=()=>`<div class="m-head"><div><p class="eyebrow">Servicios y cuentas</p><h2>Agregar servicio</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><div class="fgrid"><label class="fld"><span>Nombre</span><input id="sn-n" placeholder="Ej.: Descarga de escombro para relleno"></label><label class="fld"><span>Se cobra por</span><select id="sn-u"><option value="viaje">Viaje</option><option value="h">Hora</option><option value="día">Día</option><option value="mes">Mes</option></select></label><label class="fld"><span>Precio de referencia</span><input id="sn-p" inputmode="numeric" placeholder="Opcional"></label><label class="fld"><span>Color</span><input type="color" id="sn-c" value="#3D7A5C" style="min-height:44px;padding:4px"></label></div><div id="sn-err"></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="svcSave">${ic('check')}Agregar</button></div>`;
+DIALOGS.acctnew=()=>`<div class="m-head"><div><p class="eyebrow">Servicios y cuentas</p><h2>Agregar cuenta de cobro</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><div class="fgrid"><label class="fld full"><span>Nombre</span><input id="an-n" placeholder="Ej.: Mercado Pago"></label></div><p class="note">Aparece como opción de transferencia al registrar pagos y en los totales por cuenta.</p><div id="an-err"></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="acctSave">${ic('check')}Agregar</button></div>`;
+Object.assign(ACT,{
+ provDlg:()=>{S.dialog={t:'prov'};renderLayers()},
+ provSave:()=>{const n=byId('pv-n').value.trim();if(!n||DB.provs.some(p=>norm(p.k)===norm(n))){byId('pv-err').innerHTML='<p class="err">Poné un nombre que no exista.</p>';return}
+  if(byId('pv-a').checked)DB.provs.forEach(p=>{if(p.active){p.active=false;p.note=`Se dejó de usar el ${fd(TODAY)}`}});
+  DB.provs.push({k:n,name:n,kind:'Combustible',open:+digits(byId('pv-o').value)||0,openDay:TODAY,active:byId('pv-a').checked});if(!ACCTS.includes(n))ACCTS.push(n);ACCT_L[n]=n;
+  audNow(`${S.user.name} creó el proveedor ${n}`);S.fp=n;S.dialog=null;render();toast(`Proveedor ${n} creado.`)},
+ svcDlg:()=>{S.dialog={t:'svcnew'};renderLayers()},acctDlg:()=>{S.dialog={t:'acctnew'};renderLayers()},
+ svcSave:()=>{const n=byId('sn-n').value.trim();if(!n||SVCS[n]){byId('sn-err').innerHTML='<p class="err">Poné un nombre que no exista.</p>';return}
+  SVCS[n]={c:byId('sn-c').value,u:byId('sn-u').value,lbl:n,p:+digits(byId('sn-p').value)||0,d:1};SVC_NAMES.push(n);DB.customSvc.push(n);audNow(`${S.user.name} agregó el servicio ${n}`);S.dialog=null;render();toast(`Servicio “${n}” agregado: ya aparece al agendar.`)},
+ acctSave:()=>{const n=byId('an-n').value.trim();if(!n||ACCTS.some(a=>norm(a)===norm(n))){byId('an-err').innerHTML='<p class="err">Poné un nombre que no exista.</p>';return}
+  ACCTS.push(n);ACCT_L[n]=n;audNow(`${S.user.name} agregó la cuenta ${n}`);S.dialog=null;render();toast(`Cuenta “${n}” agregada.`)}
+});
+/* ---------- registrar pago en varias formas + comprobante visible ---------- */
+let PAY_FILE=null;
+DIALOGS.pay=()=>{const o=O(S.dialog.id),n=S.dialog.n||1,sal=o.price-o.paid,M=[['Efectivo','Efectivo'],...ACCTS.map(k=>['T:'+k,'Transf '+(ACCT_L[k]||k)]),['Grupo Chamba','Grupo Chamba']];
+ const row=i=>`<div class="pyrow"><label class="fld"><span>${n>1?`Forma ${i+1}`:'Forma de pago'}</span><select class="sel" id="py-m${i}" data-chg="pyM" data-i="${i}">${M.map(([v,l])=>`<option value="${esc(v)}" ${(i===0&&(o.payMethod==='Transferencia'?'T:'+(o.payAcct||'SAS'):o.payMethod)===v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label><label class="fld"><span>Monto</span><input id="py-a${i}" inputmode="numeric" value="${i===0?(n>1?Math.round(sal/2):sal):(n>1&&i===1?sal-Math.round(sal/2):'')}" data-live="pySum"></label><label class="fld py-cash" id="py-cw${i}"><span>¿Quién lo cobró?</span><select class="sel" id="py-c${i}">${['Oficina','FWU 010','EPK 581','RXB 892','FEO 193'].map(x=>`<option ${o.cashAt===x?'selected':''}>${x}</option>`).join('')}</select></label></div>`;
+ return `<div class="m-head"><div><p class="eyebrow">${opn(o.id)} · ${esc(cust(o).name)}</p><h2>Registrar pago</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div>
+ <div class="m-body"><div class="fgrid"><div class="fld"><span>Saldo actual</span><b style="font:600 26px var(--f-cond);padding-top:6px">${money(sal)}</b></div><div class="fld"><span>Total cargado</span><b id="py-sum" style="font:600 26px var(--f-cond);padding-top:6px">${money(sal)}</b></div></div>
+ ${Array.from({length:n},(_,i)=>row(i)).join('')}
+ <div>${n<3?`<button class="btn sm" data-act="pyAdd">${ic('plus')}Agregar otra forma de pago</button>`:''}${n>1?` <button class="btn sm ghost" data-act="pyDel">Quitar la última</button>`:''}</div>
+ ${can.verify()?'<label class="check"><input type="checkbox" id="py-v" checked> Ya verifiqué que la transferencia llegó</label>':'<p class="note">Si hay transferencia, queda para que Administración la verifique.</p>'}
+ <div class="fld"><span>Comprobante (opcional)</span><label class="up">${ic('cam')}<span id="py-fn">Adjuntar foto o PDF</span><input type="file" id="py-f" accept="image/*,application/pdf" data-chg="payFile2"></label></div><div id="py-err"></div></div>
+ <div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="confirmPay">${ic('check')}Guardar pago</button></div>`};
+const pyRefresh=()=>{const n=S.dialog.n||1;let t=0;for(let i=0;i<n;i++){const m=byId('py-m'+i).value;byId('py-cw'+i).hidden=m!=='Efectivo';t+=+digits(byId('py-a'+i).value)||0}const e=byId('py-sum');if(e)e.textContent=money(t)};
+const _rl=renderLayers;renderLayers=function(){_rl();if(S.dialog&&S.dialog.t==='pay'&&byId('py-m0'))pyRefresh()};
+Object.assign(LIVE,{pyM:()=>pyRefresh(),pySum:()=>pyRefresh(),payFile2:t=>{const f=t.files[0];if(!f)return;byId('py-fn').textContent=f.name;const r=new FileReader();r.onload=()=>{PAY_FILE={name:f.name,url:f.type.startsWith('image/')?r.result:null}};r.readAsDataURL(f)}});
+Object.assign(ACT,{
+ pyAdd:()=>{S.dialog.n=(S.dialog.n||1)+1;renderLayers()},pyDel:()=>{S.dialog.n=Math.max(1,(S.dialog.n||1)-1);renderLayers()},
+ payDlg:d=>{S.dialog={t:'pay',id:+d.id,n:1};PAY_FILE=null;renderLayers()},
+ confirmPay:()=>{const o=O(S.dialog.id),n=S.dialog.n||1,parts=[];
+  for(let i=0;i<n;i++){const v=byId('py-m'+i).value,a=+digits(byId('py-a'+i).value)||0;if(!a)continue;parts.push(v.startsWith('T:')?{m:'Transferencia',acct:v.slice(2),amt:a}:v==='Efectivo'?{m:'Efectivo',cashAt:byId('py-c'+i).value,amt:a}:{m:v,amt:a})}
+  if(!parts.length){byId('py-err').innerHTML='<p class="err">Poné el monto.</p>';return}
+  const tot=parts.reduce((s,p)=>s+p.amt,0);if(tot>o.price-o.paid){byId('py-err').innerHTML=`<p class="err">Suma ${money(tot)} y el saldo es ${money(o.price-o.paid)}.</p>`;return}
+  const prev=payParts(o);o.payParts=[...prev,...parts];o.paid+=tot;o.payDay=TODAY;o.payMin=nowMin();
+  const main=o.payParts.slice().sort((x,y)=>y.amt-x.amt)[0],hasT=o.payParts.some(p=>p.m==='Transferencia');
+  o.payMethod=o.payParts.every(p=>p.m===main.m)?main.m:(hasT?'Transferencia':main.m);o.payAcct=hasT?(o.payParts.find(p=>p.m==='Transferencia').acct):null;o.cashAt=(o.payParts.find(p=>p.m==='Efectivo')||{}).cashAt||null;
+  o.verified=!hasT||(can.verify()&&!!byId('py-v')&&byId('py-v').checked);
+  if(PAY_FILE){o.receipt=PAY_FILE.name;o.receiptUrl=PAY_FILE.url;PAY_FILE=null}else if(hasT&&!o.receipt)o.receipt=`transferencia_${o.id}.jpg`;
+  audNow(`${S.user.name} registró un pago de ${money(tot)} (${parts.map(partLbl).join(' + ')}) en el pedido ${opn(o.id)}`,o.id);S.dialog=null;render();toast(`Pago de ${money(tot)} registrado${parts.length>1?' en '+parts.length+' formas':''}.`)}
+});
+const _payLabel=payLabel;
+/* ver el comprobante de la transferencia */
+DIALOGS.rcpt=()=>{const o=O(S.dialog.id),parts=payParts(o).filter(p=>p.m==='Transferencia');return `<div class="m-head"><div><p class="eyebrow">${opn(o.id)} · ${esc(cust(o).name)}</p><h2>Comprobante</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body">
+ ${o.receiptUrl?`<img src="${o.receiptUrl}" alt="Comprobante" style="max-height:60vh;border-radius:10px;border:1px solid var(--line)">`:`<div class="rcpt"><p class="muted small">Vista de ejemplo · en el sistema real se ve la foto o el PDF que se subió</p><b>Transferencia recibida</b><span class="rc-amt">${money(parts.reduce((s,p)=>s+p.amt,0)||o.paid)}</span><dl class="dl"><dt>Fecha</dt><dd>${fd(o.payDay)}</dd><dt>Cuenta destino</dt><dd>${esc(parts.map(p=>ACCT_L[p.acct]||p.acct).join(', ')||o.payAcct||'—')}</dd><dt>Origen</dt><dd>${esc(cust(o).name)}</dd><dt>Archivo</dt><dd>${esc(o.receipt||'—')}</dd><dt>Estado</dt><dd>${o.verified?'Verificado':'Por verificar'}</dd></dl></div>`}
+ </div><div class="m-foot">${can.verify()&&!o.verified&&o.paid>0?`<button class="btn pri" data-act="verify" data-id="${o.id}">${ic('check')}Verificar</button>`:''}<button class="btn ghost" data-act="closeDialog">Cerrar</button></div>`};
+ACT.rcpt=d=>{S.dialog={t:'rcpt',id:+d.id};renderLayers()};
+const _vPagos8=VIEWS.pagos;
+VIEWS.pagos=()=>_vPagos8().replace(/<a href="#" class="code" data-act="openOp" data-id="(\d+)">([^<]*)<\/a><\/td><td>([^<]*)<\/td><td><b>([^<]*)<\/b><\/td>((?:(?!<tr)[\s\S])*?)<td><span class="muted">([^<]*)<\/span><\/td>/g,(m,id,n,c,l,mid,f)=>`<a href="#" class="code" data-act="openOp" data-id="${id}">${n}</a></td><td>${c}</td><td><b>${esc(payParts(O(+id)).length>1?payParts(O(+id)).map(partLbl).join(' + '):l)}</b></td>${mid}<td><a href="#" class="rc-link" data-act="rcpt" data-id="${id}">${ic('doc')}${f}</a></td>`);
+/* ---------- cancelar: motivo opcional ---------- */
+ACT.cancelOp=d=>{const o=O(d.id);confirmDlg('¿Cancelar el pedido?',`${opn(o.id)} de ${cust(o).name}. Queda registrado como cancelado, no se borra.${o.cids.length?' '+o.cids.join(', ')+' vuelve a estar libre.':''}`,'Sí, cancelar',()=>{
+ const mot=(byId('cx-mot')&&byId('cx-mot').value.trim())||'';
+ o.cids.forEach(id=>{const c=C(id);if(c&&c.opId===o.id){c.opId=null;mv(TODAY,nowMin(),id,`Liberado por cancelación de ${opn(o.id)}`,'disponible',o.id)}});if(o.type!=='Movimiento')o.cids=[];
+ if(o.link&&o.link.retId){const r=O(o.link.retId);if(r&&r.linkedTo===o.id)r.linkedTo=null}o.link=null;
+ if(o.sameTrip){const x=O(o.sameTrip);if(x)x.sameTrip=null;o.sameTrip=null}o.status='Cancelado';o.cancelReason=mot;o.cancelDay=TODAY;audNow(`${S.user.name} canceló el pedido ${opn(o.id)}${mot?': '+mot:''}`,o.id);S.modal=null;toast(`Pedido ${opn(o.id)} cancelado.`)},true,'<label class="fld" style="margin-top:12px"><span>Motivo <small class="muted">(opcional)</small></span><textarea id="cx-mot" rows="2" placeholder="Ej.: el cliente lo pospuso, ya consiguió otro"></textarea></label>')};
+/* ---------- pendiente de ayer, primera hora, carga liviana / pesada ---------- */
+prioOf=o=>o.prioAyer||o.reqDay<TODAY?'Pendiente de ayer':o.prio==='Primera hora'?'Primera hora':'Normal';
+ACT.tbPrio=d=>{if(!inR('Administración','Ventas'))return toast('La prioridad la marca Ventas al agendar o al cambiar la fecha.');const o=O(d.id);o.prio=o.prio==='Primera hora'?null:'Primera hora';audNow(`${S.user.name} marcó ${opn(o.id)} como ${o.prio||'Normal'}`,o.id);render()};
+const _mOp=mOp;
+mOp=function(){let h=_mOp();const o=O(S.modal.id);if(!o)return h;
+ if(S.editCom===o.id&&can.com()){
+  h=h.replace('<label class="fld"><span>Precio</span><input id="ec-p" inputmode="numeric" value="'+o.price+'">',inR('Administración')?'<label class="fld"><span>Precio</span><input id="ec-p" inputmode="numeric" value="'+o.price+'">':`<label class="fld"><span>Precio <small class="muted">(cambiarlo pide autorización)</small></span><input id="ec-p" inputmode="numeric" value="${o.price}">`);
+  h=h.replace('<label class="fld"><span>CUIT de quien pide</span>',`<label class="check full"><input type="checkbox" id="ec-ayer" ${o.prioAyer?'checked':''}> Pendiente de ayer: se pasó de fecha por un problema de la empresa (camión roto, lluvia…). Logística lo ve con prioridad.</label><label class="fld"><span>Prioridad</span><select id="ec-prio"><option ${o.prio!=='Primera hora'?'selected':''}>Normal</option><option ${o.prio==='Primera hora'?'selected':''}>Primera hora</option></select></label>${o.type==='Alquiler'||o.type==='Recambio'?`<label class="fld"><span>Tipo de carga</span><select id="ec-carga"><option ${o.carga!=='Liviana'?'selected':''}>Pesada</option><option ${o.carga==='Liviana'?'selected':''}>Liviana</option></select></label>`:''}<label class="fld"><span>CUIT de quien pide</span>`)}
+ return h};
+const _saveCom=ACT.saveCom;
+ACT.saveCom=d=>{const o=O(d.id),oldDay=o.reqDay,oldPrice=o.price,np=byId('ec-p')?+digits(byId('ec-p').value):0,ay=byId('ec-ayer')&&byId('ec-ayer').checked,pr=byId('ec-prio')&&byId('ec-prio').value,cg=byId('ec-carga')&&byId('ec-carga').value;
+ const needAuth=!inR('Administración')&&np&&np!==oldPrice;if(needAuth)byId('ec-p').value=oldPrice;
+ _saveCom(d);
+ if(pr)o.prio=pr==='Primera hora'?'Primera hora':null;if(cg)o.carga=cg;
+ if(ay!==undefined&&ay!==!!o.prioAyer){o.prioAyer=ay;if(ay)audNow(`${S.user.name} reprogramó ${opn(o.id)} como pendiente de ayer (problema de la empresa)`,o.id)}
+ if(o.reqDay!==oldDay)audNow(`${S.user.name} pasó el pedido ${opn(o.id)} del ${fs(oldDay)} al ${fs(o.reqDay)}`,o.id);
+ if(needAuth){DB.auths.push({id:++DB.seq.auth,kind:'Cambio de precio',opId:o.id,from:oldPrice,to:np,by:S.user.name,day:TODAY,min:nowMin(),st:'Pendiente'});audNow(`${S.user.name} pidió autorización para cambiar el precio de ${opn(o.id)} de ${money(oldPrice)} a ${money(np)}`,o.id);toast('El cambio de precio queda pendiente: lo autoriza Administración.')}
+ render()};
+DB.auths=[];DB.seq.auth=0;
+const _np2=npPart2;
+npPart2=function(D){let h=_np2(D);
+ if(D.svc==='Contenedor'&&D.type==='Alquiler')h=h.replace(`<div class="fld"><span>Cantidad</span>${stepper('qty',D.qty)}</div>`,`<div class="fld"><span>Cantidad</span>${stepper('qty',D.qty)}</div><div class="fld"><span>Tipo de carga</span>${seg('carga',['Pesada','Liviana'],D.carga||'Pesada')}</div>`);
+ return h+`<div class="npg g2"><div class="fld"><span>Prioridad para Logística</span>${seg('prio',['Normal','Primera hora'],D.prio||'Normal')}</div><p class="note" style="align-self:end;margin:0">Belén organiza los de primera hora; Lucía los ve marcados en el tablero.</p></div>`};
+const _npSave=npSave;
+npSave=function(f){const D=npD(),n=DB.ops.length;_npSave(f);if(DB.ops.length>n){const op=DB.ops[DB.ops.length-1];if(D.prio==='Primera hora')op.prio='Primera hora';if(op.type==='Alquiler'&&D.svc==='Contenedor')op.carga=D.carga||'Pesada'}};
+const _svcTxt=svcTxt;
+svcTxt=o=>_svcTxt(o)+(o.carga==='Liviana'?' · carga liviana':'');
+/* ---------- tablero: situación de cada camión, foto obligatoria, retiro para mañana ---------- */
+const SIT={vacio:['Sin tacho','Debe empezar retirando','off'],lleno:['Tacho lleno encima','Sin descargar: pasa por el basural antes de entregar','warn'],listo:['Tacho vacío encima','Ya descargado: arranca entregando','ok']};
+(function seedCamiones(){
+ DB.onTruck={};const y=prevWork(TODAY),plan={1:'listo',2:'lleno',3:'vacio',4:'vacio'};
+ const pool=DB.ops.filter(x=>isActive(x)&&x.plannedPickup<=TODAY&&!x.linkedTo&&x.cids.length===1&&x.type!=='Recambio');
+ DB.drivers.forEach(d=>{const st=plan[d.id]||'vacio';if(st==='vacio'){DB.onTruck[d.id]=null;return}const r=pool.shift();if(!r){DB.onTruck[d.id]=null;return}
+  const c=C(r.cids[0]),m=ri(17*60,18*60+20);r.pickDay=y;r.pickMin=m;r.pickDriverId=d.id;r.closedByRecambio=false;r.linkedTo=-d.id;c.opId=null;c.place='En camión';
+  mv(y,m,c.id,`Retirado de ${cust(r).name} al final del día · queda en el camión de ${d.name}`,'retirado',r.id,d.id);
+  if(st==='listo'){const b=basFor(addr(r).loc);r.basural=b;r.dumpMin=m+35;r.pickPlace='Reutilizado';mv(y,m+35,c.id,`Descargado en B. ${b} · queda vacío en el camión`,'disponible',r.id,d.id)}
+  DB.onTruck[d.id]={cid:c.id,retId:r.id,dumped:st==='listo',since:y}});
+ DB.startSit=Object.fromEntries(DB.drivers.map(d=>[d.id,DB.onTruck[d.id]?(DB.onTruck[d.id].dumped?'listo':'lleno'):'vacio']));
+})();
+const sitNow=id=>{const t=DB.onTruck[id];if(!t)return 'vacio';if(t.usedBy){const o=O(t.usedBy);if(o.status==='Realizado')return 'vacio';return o.flow&&o.flow.desc?'listo':'lleno'}return t.dumped?'listo':'lleno'};
+function sitBar(){if(S.lday)return '';return `<section class="sitbar"><div class="sechead"><h2 class="sec">Cómo arranca cada camión hoy</h2><span class="muted">sale de cómo terminó el día anterior</span></div><div class="sitgrid">${DB.drivers.map(d=>{const s=DB.startSit[d.id]||'vacio',now=sitNow(d.id),t=DB.onTruck[d.id],[l,sub,k]=SIT[s];
+ return `<div class="sit" style="--dc:${DCOL[d.id]}"><span class="sit-h"><i class="dcol"></i><b>${esc(d.name)}</b><span class="plate">${esc(d.plates[0]||'')}</span></span><span class="b ${k}">${l}</span><small>${sub}</small>${t?`<small class="cname">${t.cid} · de ${esc(cust(O(t.retId)).name)}</small>`:''}${now!==s?`<small class="muted">Ahora: ${SIT[now][0].toLowerCase()}</small>`:''}</div>`}).join('')}</div></section>`}
+const _vTab8=VIEWS.tablero;
+VIEWS.tablero=()=>{let h=_vTab8();const i=h.indexOf('<div class="tbtabs">');h=i<0?h:h.slice(0,i)+sitBar()+h.slice(i);
+ const t=S.tb.tab;if(t[0]==='d'&&!S.lday){const id=+t.slice(1),ot0=DB.onTruck[id],ot=ot0&&!(ot0.usedBy&&O(ot0.usedBy).status==='Realizado')?ot0:null;h=h.replace(/(<div class="rec-h">[\s\S]*?<\/div>)/,`$1<div class="info-box">${ic('truck')}<span>${ot?`Tiene <b class="cname">${ot.cid}</b> encima (${ot.dumped?'vacío, ya descargado':'lleno, sin descargar'}). ${ot.usedBy?` Va para ${esc(cust(O(ot.usedBy)).name)} (${opn(ot.usedBy)}).`:' Se usa en la próxima entrega.'}`:'Camión sin tacho. Si termina el día retirando, el tacho queda encima para mañana.'}</span><button class="btn sm" data-act="tbPre" data-id="${id}">${ic('up')}Retiro que queda para mañana</button></div>`)}
+ return h};
+/* elegir el tacho que quedó en el camión como origen de la entrega */
+const _tbPanel=tbPanel;
+tbPanel=function(o){let h=_tbPanel(o);if(tbStage(o)!=='link')return h;const ot=DB.onTruck[o.driverId];if(!ot||ot.usedBy)return h;
+ const btn=`<button class="${S.tb.src==='cam'?'on':''}" data-act="set" data-k="tb.src" data-v="cam">En el camión</button>`;
+ h=h.replace('<button class="'+(S.tb.src==='ret'?'on':'')+'" data-act="set" data-k="tb.src" data-v="ret">Desde un retiro</button>',btn+'<button class="'+(S.tb.src==='ret'?'on':'')+'" data-act="set" data-k="tb.src" data-v="ret">Desde un retiro</button>');
+ if(S.tb.src==='cam'){const a=h.indexOf('</div></div>',h.indexOf('class="seg2"'))+12,b=h.lastIndexOf('</aside>');
+  h=h.slice(0,a)+`<div class="agp-s"><div class="tbcard">${ic('truck')}<span><b class="cname">${ot.cid}</b><small>Retirado ${ot.since<TODAY?'ayer':'hoy'} de ${esc(cust(O(ot.retId)).name)}</small><small>${ot.dumped?'Ya descargado: va directo a la entrega.':'Todavía lleno: primero se registra la descarga.'}</small></span></div></div><div class="agp-f"><button class="btn" data-act="tbOpen" data-id="">Cancelar</button><button class="btn pri" data-act="tbLinkCam" data-id="${o.id}">Usar este tacho</button></div>`+h.slice(b)}
+ return h};
+/* foto obligatoria e ingresos cobrados en la descarga */
+const _tbEnt=ACT.tbEnt;
+ACT.tbEnt=d=>{const o=O(d.id);if(!isSvcLike(o)&&!TB_PHOTO&&!(o.draft&&o.draft.photo)){const e=byId('tb-err');if(e)e.innerHTML='<p class="err">Falta la foto del contenedor entregado: sirve para controlar el número y se le manda al cliente.</p>';return}
+ const u=TB_PHOTO;_tbEnt(d);if(o.status==='Realizado'&&!u&&o.draft==null)o.demoPhoto=true};
+const _tbDesc=ACT.tbDesc;
+ACT.tbDesc=d=>{const o=O(d.id),n=byId('tb-ing')?+byId('tb-ing').value:1;_tbDesc(d);if(o.flow&&o.flow.desc){o.flow.desc.ing=n;const r=O(o.link.retId);if(r)r.ingCount=n;if(n!==1&&o.flow.desc.basural==='Villa Allende')toast(`Descarga registrada: ${n===0?'el basural no cobró ingreso':'se descontaron 2 ingresos'} (quedan ${num(stkC('va').avail)}).`)}};
+const _tbPanel2=tbPanel;
+tbPanel=function(o){let h=_tbPanel2(o);const st=tbStage(o);
+ if(st==='desc')h=h.replace('<div class="inrow"><label class="fld"><span>Fecha *</span>','<label class="fld"><span>Ingresos que cobró el basural</span><select id="tb-ing"><option value="1" selected>1 (un tacho)</option><option value="2">2 (dos tachos encimados, cobró los dos)</option><option value="0">0 (no cobró)</option></select></label><div class="inrow"><label class="fld"><span>Fecha *</span>');
+ if(st==='ent')h=h.replace('<span>Foto del contenedor entregado</span>','<span>Foto del contenedor entregado *</span>');
+ if(st==='ent'||st==='svc'||st==='link'){const d=drv(o.driverId);h=h.replace('<div class="agp-s">',`<div class="agp-s"><div class="agp-b" style="padding:0 0 10px">${waOrderBtn(o)}</div>`)}
+ return h};
+/* mandar la orden al grupo de WhatsApp del chofer */
+function orderTxt(o){const a=addr(o),[ct]=cobro(o);return [`*${o.type==='Recambio'?'RECAMBIO':isSvcLike(o)?o.type==='Movimiento'?'MOVIMIENTO':String(o.svc).toUpperCase():'ENTREGA'}* ${opn(o.id)}`,`Cliente: ${cust(o).name} · ${cust(o).phone}`,`Dirección: ${aline(a)} · ${a.loc}`,mapsUrl(o)?`Mapa: ${mapsUrl(o)}`:'',o.cids.length&&!isSvcLike(o)?`Contenedor: ${o.cids.join(', ')}`:'',o.link&&o.link.src==='ret'&&!o.flow.ret?`Antes retirar: ${cust(O(o.link.retId)).name} · ${aline(addr(O(o.link.retId)))} (${o.link.cid})`:'',ct,o.obs?`Obs: ${o.obs}`:'',`Horario: ${o.slot}`].filter(Boolean).join('\n')}
+const waOrderBtn=o=>`<a class="btn sm wa" href="https://wa.me/?text=${encodeURIComponent(orderTxt(o))}" target="_blank" rel="noopener">${ic('wa')}Mandar orden por WhatsApp</a><button class="btn sm" data-act="copyOrder" data-id="${o.id}">${ic('doc')}Copiar</button>`;
+ACT.copyOrder=d=>{const t=orderTxt(O(d.id));try{navigator.clipboard.writeText(t).then(()=>toast('Orden copiada: pegala en el grupo del chofer.'),()=>toast('No se pudo copiar.'))}catch(e){toast('No se pudo copiar.')}};
+Object.assign(ACT,{
+ tbLinkCam:d=>{const o=O(d.id),ot=DB.onTruck[o.driverId];if(!ot)return;const r=O(ot.retId);
+  o.cids.forEach(id=>{const c=C(id);if(c&&c.opId===o.id)c.opId=null});o.cids=[ot.cid];C(ot.cid).opId=o.id;r.linkedTo=o.id;
+  o.link={src:'ret',retId:r.id,cid:ot.cid,fromTruck:true};o.flow=o.flow||{};o.flow.ret={min:r.pickMin,prev:r.pickDay<TODAY};if(ot.dumped)o.flow.desc={min:r.dumpMin,basural:r.basural,prev:true};
+  ot.usedBy=o.id;audNow(`${S.user.name} usó ${ot.cid} (quedó en el camión de ${dname(o.driverId)}) para la entrega ${opn(o.id)}`,o.id);S.tb.src='ret';toast(ot.dumped?`${ot.cid} va directo a ${cust(o).name}.`:`${ot.cid}: falta registrar la descarga.`);render()},
+ tbPre:d=>{S.dialog={t:'tbpre',id:+d.id};renderLayers()},
+ tbPreSave:()=>{const id=S.dialog.id,r=O(+byId('pr-r').value),t=byId('pr-t').value,m=t?(+t.split(':')[0])*60+(+t.split(':')[1]):nowMin(),dump=byId('pr-d').checked,b=byId('pr-b').value,c=C(r.cids[0]);
+  r.pickDay=TODAY;r.pickMin=m;r.pickDriverId=id;r.closedByRecambio=false;r.linkedTo=-id;c.opId=null;c.place='En camión';mv(TODAY,m,c.id,`Retirado de ${cust(r).name} · queda en el camión de ${dname(id)} para mañana`,'retirado',r.id,id);
+  if(dump){r.basural=b;r.dumpMin=m+30;r.pickPlace='Reutilizado';mv(TODAY,m+30,c.id,`Descargado en B. ${b} · vacío en el camión`,'disponible',r.id,id)}
+  DB.onTruck[id]={cid:c.id,retId:r.id,dumped:dump,since:TODAY};audNow(`${S.user.name} registró el retiro de ${c.id} que queda en el camión de ${dname(id)} para mañana${dump?' (ya descargado)':''}`,r.id);S.dialog=null;render();toast(`${c.id} queda en el camión de ${dname(id)}: mañana arranca ${dump?'entregando':'por el basural'}.`)}
+});
+DIALOGS.tbpre=()=>{const id=S.dialog.id,rets=DB.ops.filter(x=>isActive(x)&&(x.plannedPickup<=TODAY+1||x.earlyOk)&&!x.linkedTo&&x.cids.length===1).sort((a,b)=>a.plannedPickup-b.plannedPickup).slice(0,40);
+ return `<div class="m-head"><div><p class="eyebrow">${esc(dname(id))} · fin del día</p><h2>Retiro que queda para mañana</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><p>El retiro queda abierto hasta que mañana se entregue ese tacho. Lucía lo ve arriba del tablero como situación del camión.</p><div class="fgrid"><label class="fld full"><span>Retiro</span><select id="pr-r">${rets.map(x=>`<option value="${x.id}">${x.cids[0]} · ${esc(cust(x).name)} · ${esc(addr(x).loc)}${x.plannedPickup>TODAY?' · anticipado':''}</option>`).join('')}</select></label><label class="fld"><span>Hora del retiro</span><input type="time" id="pr-t" value="${fmin(tbNow())}"></label><label class="check" style="align-self:end"><input type="checkbox" id="pr-d"> Ya lo descargó en el basural</label><label class="fld full"><span>Basural</span><select id="pr-b">${BASURALES.map(b=>`<option>${b}</option>`).join('')}</select></label></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="tbPreSave">${ic('check')}Guardar</button></div>`};
+/* colores de servicio en las filas (como el agua) */
+const svcRowStyle=o=>o.type==='Servicio'&&SVCS[o.svc]?` style="--rc:${SVCS[o.svc].c}" data-svc="1"`:'';
+const _vTab8b=VIEWS.tablero;
+VIEWS.tablero=()=>_vTab8b().replace(/<tr draggable="true" data-drag="(\d+)" class="([^"]*)"/g,(m,id,cl)=>{const o=O(+id);return `<tr draggable="true" data-drag="${id}" class="${cl.replace('z-agua','')}${o.type==='Servicio'?' svc-row':''}"${svcRowStyle(o)}`});
+const _vEnt8=VIEWS.entregas;
+if(_vEnt8)VIEWS.entregas=()=>_vEnt8().replace(/<tr([^>]*?)data-act="openOp" data-id="(\d+)"/g,(m,pre,id)=>{const o=O(+id);return o&&o.type==='Servicio'&&SVCS[o.svc]?`<tr${pre}class="svc-row" style="--rc:${SVCS[o.svc].c}" data-act="openOp" data-id="${id}"`:m});
+/* ---------- retiros anticipados autorizados por Ventas ---------- */
+const _rtPanel8=rtPanel;
+rtPanel=function(o){const h=_rtPanel8(o);if(!inR('Administración','Ventas')||!isActive(o)||o.plannedPickup<=TODAY)return h;
+ return h.replace('<div class="agp-b">',`<div class="agp-s" style="border-bottom:0"><div class="${o.earlyOk?'ok-box':'info-box'}">${ic('check')}<span>${o.earlyOk?`<b>Retiro anticipado autorizado</b> por ${esc(o.earlyBy)}: Logística ya lo puede retirar.`:`Vence el ${fs(o.plannedPickup)}. Si el cliente avisó que ya terminó, autorizá el retiro anticipado.`}</span>${o.earlyOk?`<button class="btn sm ghost" data-act="earlyOk" data-id="${o.id}" data-v="0">Quitar</button>`:`<button class="btn sm pri" data-act="earlyOk" data-id="${o.id}" data-v="1">Autorizar retiro</button>`}</div></div><div class="agp-b">`)};
+ACT.earlyOk=d=>{const o=O(d.id),on=d.v==='1';o.earlyOk=on;o.earlyBy=on?S.user.name:null;audNow(`${S.user.name} ${on?'autorizó':'quitó'} el retiro anticipado de ${o.cids.join(', ')} (${cust(o).name})`,o.id);render();toast(on?'Retiro anticipado autorizado: Logística lo ve para retirar.':'Autorización quitada.')};
+DB.ops.filter(o=>isActive(o)&&o.plannedPickup>TODAY&&o.plannedPickup<=TODAY+3).slice(0,3).forEach(o=>{o.earlyOk=true;o.earlyBy='Belén'});
+/* la lista de retiros del tablero incluye los anticipados */
+const _isA=isActive;
+const _tbP3=tbPanel;
+tbPanel=function(o){if(tbStage(o)!=='link'||S.tb.src!=='ret')return _tbP3(o);const keep=[];DB.ops.forEach(x=>{if(x.earlyOk&&isActive(x)&&x.plannedPickup>TODAY){keep.push([x,x.plannedPickup]);x.plannedPickup=TODAY}});let h;try{h=_tbP3(o)}finally{keep.forEach(([x,p])=>x.plannedPickup=p)}
+ keep.forEach(([x])=>{h=h.replace(new RegExp(`(value="${x.id}"[\\s\\S]*?)<span class="small ">Vence hoy</span>`),'$1<span class="small"><span class="b ok">Autorizado</span></span>')});return h};
+/* ---------- basurales: costo fijo por descarga y convenios ---------- */
+DB.basCfg={'Villa Allende':{unit:12000,conv:false},'Unquillo':{unit:9000,conv:false},'Río Ceballos':{unit:8500,conv:false},'Salsipuedes':{unit:8000,conv:true}};
+basUnit=(b)=>(DB.basCfg[b]||{unit:0}).unit;
+stkCalc=(function(orig){return function(k){const r=orig(k);if(k==='va')r.uses.forEach(u=>u.cost=basUnit('Villa Allende'));else{const lastBuy=DB.stk.agua.buys.slice(-1)[0];r.uses.forEach(u=>u.cost=DB.stk.agua.unitFix||(lastBuy?lastBuy.unit:0))}return r}})(stkCalc);
+DB.stk.agua.unitFix=17500;
+const _stkUses=stkUses;
+stkUses=function(k){const u=_stkUses(k);if(k!=='va')return u;const out=[],done=new Set();u.forEach(x=>{const n=x.o.ingCount;if(n==null)return out.push(x);if(done.has(x.o))return;done.add(x.o);for(let i=0;i<n;i++)out.push(Object.assign({},x))});return out};
+tripCostFast=function(o){if(!o.basural)return 0;const n=o.ingCount!=null?o.ingCount:Math.max(1,o.cids.length);return basUnit(o.basural)*n};
+const isConv=b=>(DB.basCfg[b]||{}).conv;
+costView=function(tabs){const[a,b]=range(S.bp),trips=DB.ops.filter(o=>inRange(o.pickDay,a,b)&&o.basural);
+ const rows=BASURALES.map(bn=>{const l=trips.filter(o=>o.basural===bn),n=l.reduce((s,o)=>s+(o.ingCount!=null?o.ingCount:o.cids.length),0),v=l.reduce((s,o)=>s+tripCostFast(o),0),cf=DB.basCfg[bn];return{bn,n,v,cf}});
+ const ag=stkC('agua').uses.filter(u=>inRange(u.day,a,b)),agv=ag.reduce((s,u)=>s+(u.cost||0),0);
+ const paid=rows.filter(r=>!r.cf.conv).reduce((s,r)=>s+r.v,0)+agv,saved=rows.filter(r=>r.cf.conv).reduce((s,r)=>s+r.v,0);
+ return pageHead('Basurales y puntos de carga','Costo de cada descarga: siempre el mismo por basural',chips('bp',[['hoy','Hoy'],['semana','Esta semana'],['mes','Este mes'],['todas','Todo']],S.bp))+`<div class="filters">${tabs}</div>
+ <div class="cards3x"><div class="fig"><span>Gastado en basurales y agua</span><b>${money(paid)}</b><small>${PLBL[S.bp]}</small></div><div class="fig okc" style="background:var(--ok-bg)"><span>Ahorro por convenio</span><b style="color:var(--ok)">${money(saved)}</b><small>lo que costarían las descargas que no se pagan</small></div><div class="fig"><span>Descargas</span><b>${num(rows.reduce((s,r)=>s+r.n,0))}</b><small>ingresos cobrados o en convenio</small></div></div>
+ <div class="tbl-wrap block"><table class="dense"><thead><tr><th>Lugar</th><th>Costo por descarga</th><th>Cómo se paga</th><th class="r">Ingresos ${PLBL[S.bp]}</th><th class="r">Total</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><b>B. ${esc(r.bn)}</b></td><td><input class="inp sm r" style="width:110px" inputmode="numeric" value="${r.cf.unit}" data-chg="basUnit8" data-b="${esc(r.bn)}" aria-label="Costo por descarga en ${esc(r.bn)}"></td><td><select class="sel sm" data-chg="basConv" data-b="${esc(r.bn)}"><option value="0" ${r.cf.conv?'':'selected'}>Se paga</option><option value="1" ${r.cf.conv?'selected':''}>Convenio (trabajos con máquinas)</option></select></td><td class="r tnum">${num(r.n)}</td><td class="r tnum">${r.cf.conv?`<span class="muted">ahorro</span> ${money(r.v)}`:money(r.v)}</td></tr>`).join('')}
+ <tr><td><b>Pileta Arcoíris</b> <span class="muted">(agua)</span></td><td><input class="inp sm r" style="width:110px" inputmode="numeric" value="${DB.stk.agua.unitFix}" data-chg="aguaUnit" aria-label="Costo por carga de agua"></td><td>Se paga</td><td class="r tnum">${num(ag.length)}</td><td class="r tnum">${money(agv)}</td></tr>
+ </tbody></table></div><p class="note">Cada descarga cuesta lo mismo, sin importar a cuánto se alquiló el contenedor. Si el basural cobra 2 ingresos por dos tachos encimados, se indica al registrar la descarga. Los costos se suman al costo de cada camión en Control de flota.</p>`};
+Object.assign(LIVE,{basUnit8:t=>{const n=+digits(t.value);if(n){DB.basCfg[t.dataset.b].unit=n;audNow(`${S.user.name} cambió el costo por descarga de B. ${t.dataset.b} a ${money(n)}`);render()}},basConv:t=>{DB.basCfg[t.dataset.b].conv=t.value==='1';render()},aguaUnit:t=>{const n=+digits(t.value);if(n){DB.stk.agua.unitFix=n;render()}}});
+/* ---------- obradores: la logística elige, también uno a retirar cerca ---------- */
+const _tbP4=tbPanel;
+tbPanel=function(o){let h=_tbP4(o);if(!(o.type==='Servicio'&&o.svc==='Obrador'))return h;const a=addr(o);
+ const near=DB.obradores.filter(x=>x.state==='Alquilado'&&obVence(x)!=null&&obVence(x)<=2).map(x=>({x,a:obAddr(x)})).filter(z=>z.a).sort((p,q)=>(p.a.loc===a.loc?0:1)-(q.a.loc===a.loc?0:1));
+ return h.replace(/<select id="tb-obr">([\s\S]*?)<\/select>/,(m,opts)=>`<select id="tb-obr">${opts.replace('<option value="">A confirmar</option>','<option value="">A confirmar</option><optgroup label="Disponibles en depósito">')}</optgroup>${near.length?`<optgroup label="Para retirar cerca (vencido o vence en 2 días)">${near.map(z=>`<option value="${z.x.id}" data-ret="1">${z.x.id} · retirar de ${esc((CU(z.x.cid)||{name:''}).name)} · ${esc(z.a.loc)}</option>`).join('')}</optgroup>`:''}</select>`)};
+const _tbEnt2=ACT.tbEnt;
+ACT.tbEnt=d=>{const o=O(d.id),s=byId('tb-obr');if(s&&s.value){const x=DB.obradores.find(y=>y.id===s.value);if(x&&x.state==='Alquilado'){x.hist.push({cid:x.cid,from:x.from,to:TODAY});audNow(`${S.user.name} retiró ${x.id} de ${(CU(x.cid)||{name:''}).name} para llevarlo a ${cust(o).name}`,o.id);x.state='Disponible'}}_tbEnt2(d)};
+/* ---------- sueldos: comisiones variables, extras y Chucky/Alambre por día ---------- */
+DB.salAdj={};DB.salExtra=[];
+{const E=id=>DB.emps.find(e=>e.id===id);[3,6].forEach(id=>Object.assign(E(id),{mode:'Dia',daily:38000}));[1,2].forEach(id=>E(id).rates={'Contenedores':15000})}
+MODE7.Dia='Por día trabajado';MODE7B.Dia='warn';
+const COM_KEYS=o=>o.type==='Alquiler'||o.type==='Recambio'?'Contenedores':o.type==='Movimiento'?'Movimiento de contenedor':o.type==='Servicio'?(o.svc==='Obrador'?'Entrega de obrador':o.svc):null;
+salSvcRows=function(e,a,b){if(!e.driverId)return[];const r={};
+ DB.ops.forEach(o=>{if(o.driverId!==e.driverId||o.delDay==null||!inRange(o.delDay,a,b)||o.status==='Cancelado')return;const k=COM_KEYS(o);if(!k)return;
+  if(k!=='Contenedores'&&!(o.price>0))return;
+  const key=o.delDay+'|'+k;(r[key]=r[key]||{day:o.delDay,k,n:0,ops:[]}).n+=k==='Contenedores'?o.qty:(o.sq&&o.svc!=='Obrador'?o.sq:1);r[key].ops.push(o)});
+ return Object.values(r).sort((x,y)=>x.day-y.day||x.k.localeCompare(y.k)).map(x=>{const adj=DB.salAdj[`${e.id}|${x.day}|${x.k}`],rate=x.k==='Contenedores'?(e.rates.Contenedores||0):(adj!=null?adj:0);return Object.assign(x,{rate,imp:x.n*rate,var:x.k!=='Contenedores'})})};
+const daysWorked=(e,a,b)=>{const ds=new Set();DB.ops.forEach(o=>{if(o.driverId===e.driverId&&o.delDay!=null&&inRange(o.delDay,a,b))ds.add(o.delDay);if(o.pickDriverId===e.driverId&&o.pickDay!=null&&inRange(o.pickDay,a,b))ds.add(o.pickDay)});return ds.size};
+const _salCalc=salCalc;
+salCalc=function(e,w){const c=_salCalc(e,w),ex=DB.salExtra.filter(x=>x.empId===e.id&&x.week===w);
+ if(e.mode==='Dia'){const dk=`${e.id}|${w}|dias`,d=DB.salAdj[dk]!=null?DB.salAdj[dk]:daysWorked(e,w,w+6);c.days=d;c.gross=d*e.daily}
+ c.extras=ex;if(!c.pay)c.gross+=ex.reduce((s,x)=>s+x.amt,0);else c.gross=c.pay.gross;return c};
+const _salDetail=salDetail;
+salDetail=function(e,w){let h=_salDetail(e,w);const c=salCalc(e,w),p=c.pay;
+ if(e.mode==='Servicio'&&!p)h=h.replace(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td><td class="r tnum">(\d+)<\/td><td class="r tnum">([^<]*)<\/td><td class="r tnum">([^<]*)<\/td><\/tr>/g,(m,dd,k,n,rt,imp)=>{if(k==='Contenedores')return m;const x=c.svc.find(s=>s.k===k&&`${cap(DC[dow(s.day)])} ${fs(s.day)}`===dd);if(!x)return m;return `<tr class="varrow"><td>${dd}</td><td>${esc(k)}<span class="sub">precio variable: cargá la comisión</span></td><td class="r tnum">${n}</td><td class="r"><input class="inp sm r" style="width:100px" inputmode="numeric" value="${x.rate||''}" placeholder="$" data-chg="salAdj" data-k="${e.id}|${x.day}|${esc(k)}"></td><td class="r tnum">${money(x.imp)}</td></tr>`});
+ if(e.mode==='Dia')h=h.replace(/<section class="panel"><h3>[^]*?Sueldo fijo<\/h3>[\s\S]*?<\/section>/,`<section class="panel"><h3>${ic('cal')}Días trabajados</h3><dl class="cj-sum"><dt>Días con entregas o retiros</dt><dd>${daysWorked(e,w,w+6)}</dd><dt>Días a pagar</dt><dd>${p?c.days:`<input class="inp sm r" style="width:70px" inputmode="numeric" value="${c.days}" data-chg="salAdj" data-k="${e.id}|${w}|dias">`}</dd><dt>Valor del día</dt><dd>${money(e.daily)}</dd><dt><b>Total</b></dt><dd><b>${money(c.days*e.daily)}</b></dd></dl><p class="note">No están a comisión: cobran según los días que trabajaron en la semana.</p></section>`);
+ const ex=`<section class="panel"><div class="sechead"><h3>${ic('plus')}Extras</h3>${p?'':`<button class="btn sm" data-act="salExDlg" data-id="${e.id}">Agregar extra</button>`}</div>${c.extras.length?`<div class="list">${c.extras.map(x=>`<div><span>${esc(x.det)}<br><small>${fs(x.day)}</small></span><b>${money(x.amt)}</b></div>`).join('')}</div>`:'<p class="muted">Sin extras. Ej.: trasladar la pala encima del camión, descarga de escombro.</p>'}</section>`;
+ {const k=h.indexOf('Adelantos del período'),j=k<0?-1:h.lastIndexOf('<section class="panel">',k);if(j>=0)h=h.slice(0,j)+ex+h.slice(j)}return h};
+DIALOGS.salex=()=>`<div class="m-head"><div><p class="eyebrow">Sueldos · ${esc(DB.emps.find(e=>e.id===S.dialog.id).name)}</p><h2>Agregar extra</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><div class="fgrid"><label class="fld full"><span>Concepto</span><input id="sx-d" placeholder="Ej.: traslado de la pala hasta Agua de Oro"></label><label class="fld"><span>Día</span><input type="date" id="sx-day" value="${dOut(TODAY)}"></label><label class="fld"><span>Importe</span><input id="sx-a" inputmode="numeric"></label></div><div id="sx-err"></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="salExSave">${ic('check')}Agregar</button></div>`;
+Object.assign(LIVE,{salAdj:t=>{const v=+digits(t.value);DB.salAdj[t.dataset.k]=v;render()}});
+Object.assign(ACT,{salExDlg:d=>{S.dialog={t:'salex',id:+d.id};renderLayers()},salExSave:()=>{const d=byId('sx-d').value.trim(),a=+digits(byId('sx-a').value);if(!d||!a){byId('sx-err').innerHTML='<p class="err">Completá concepto e importe.</p>';return}DB.salExtra.push({empId:S.dialog.id,week:su2Week(),day:dIn(byId('sx-day').value)??TODAY,det:d,amt:a});S.dialog=null;render();toast('Extra agregado al cierre.')}});
+/* resumen de pagos de sueldos para Camilo + PDF con adelantos por día */
+const _vSu8=vSueldos2;
+VIEWS.sueldos=()=>{let h=_vSu8();if(S.su2.det||S.su2.tab==='prest')return h;const w=su2Week(),rows=DB.emps.map(e=>salCalc(e,w));
+ const ef=rows.reduce((s,c)=>s+(c.pay?c.pay.cash:0),0),tr=rows.reduce((s,c)=>s+(c.pay?c.pay.transfer:0),0),pend=rows.filter(c=>!c.pay).reduce((s,c)=>s+Math.max(0,c.gross-Math.min(c.advAvail,c.gross)-c.loanCuota),0);
+ const box=`<div class="su-sum"><div class="fig"><span>${ic('cash')}Pagado en efectivo</span><b>${money(ef)}</b><small>separar de la caja</small></div><div class="fig"><span>${ic('swap')}Pagado por transferencia</span><b>${money(tr)}</b></div><div class="fig"><span>Falta pagar</span><b>${money(pend)}</b><small>${rows.filter(c=>!c.pay).length} cierres sin confirmar</small></div><div class="fig" style="display:flex;flex-direction:column;justify-content:center;gap:8px"><button class="btn" data-act="suWeekPdf">${ic('doc')}Resumen de la semana (PDF)</button></div></div>`;
+ return h.replace('<div class="tbl-wrap block">',box+'<div class="tbl-wrap block">')};
+ACT.suWeekPdf=()=>{const w=su2Week(),rows=DB.emps.map(e=>salCalc(e,w));const R=rows.map(c=>{const p=c.pay,net=p?p.cash+p.transfer:Math.max(0,c.gross-Math.min(c.advAvail,c.gross)-c.loanCuota);return[c.e.name,MODE7[c.e.mode],c.gross,-(p?p.adv:Math.min(c.advAvail,c.gross)),-(p?p.loan||0:c.loanCuota),net,p?p.cash:0,p?p.transfer:0,p?'Pagado':'Pendiente']});
+ exportTable({fmt:'pdf',landscape:true,file:`sueldos-semana-${dOut(w)}`,title:`Sueldos · semana ${fd(w)} al ${fd(w+6)}`,sub:`Efectivo ${money(R.reduce((s,r)=>s+r[6],0))} · Transferencia ${money(R.reduce((s,r)=>s+r[7],0))} · Neto total ${money(R.reduce((s,r)=>s+r[5],0))}`,cols:['Empleado','Modalidad','Generado','Adelantos','Préstamo','Neto','Efectivo','Transferencia','Estado'],rows:R,totals:['Total','',R.reduce((s,r)=>s+r[2],0),R.reduce((s,r)=>s+r[3],0),R.reduce((s,r)=>s+r[4],0),R.reduce((s,r)=>s+r[5],0),R.reduce((s,r)=>s+r[6],0),R.reduce((s,r)=>s+r[7],0),'']})};
+ACT.suPdf=d=>{const e=DB.emps.find(x=>x.id===+d.id),w=su2Week(),c=salCalc(e,w),p=c.pay,desc=p?p.adv:Math.min(S.su2.desc??c.advAvail,c.advAvail,c.gross),loan=p?p.loan||0:c.loanCuota,neto=p?p.cash+p.transfer:Math.max(0,c.gross-desc-loan);
+ const g={};c.advWeek.forEach(x=>{const r=g[x.day]=g[x.day]||{ef:0,tr:0};r[advEf(x)?'ef':'tr']+=x.amount});
+ const rows=[...(e.mode==='Servicio'?c.svc.map(x=>[`${cap(DC[dow(x.day)])} ${fs(x.day)}`,`${x.k} · ${x.n} × ${money(x.rate)}`,'','',x.imp]):e.mode==='Hora'?c.hrs.map(h=>[`${cap(DC[dow(h.day)])} ${fs(h.day)}`,`${fmin(h.from)} a ${fmin(h.to)}`,'','',(h.to-h.from)/60*e.hourly]):e.mode==='Dia'?[['Semana',`${c.days} días × ${money(e.daily)}`,'','',c.days*e.daily]]:[['Semana','Sueldo fijo','','',e.weekly]]),...c.extras.map(x=>[fs(x.day),'Extra: '+x.det,'','',x.amt]),
+  ['','Generado','','',c.gross],...(c.carry?[['','Adelantos de semanas anteriores','','',-c.carry]]:[]),...Object.entries(g).map(([d,r])=>[fs(+d),'Adelanto del día',r.ef?money(r.ef):'—',r.tr?money(r.tr):'—',-(r.ef+r.tr)]),
+  ['','Adelantos aplicados en este cierre','','',-desc],...(loan?[['',`Préstamo · cuota ${c.loanN} de ${c.loanObj.cuotas}`,'','',-loan]]:[]),
+  ['','Pagado en efectivo','','',p?p.cash:'pendiente'],['','Pagado por transferencia','','',p?p.transfer:'pendiente']];
+ exportTable({fmt:'pdf',file:`sueldo-${fname(e.name)}-${dOut(w)}`,title:`Sueldo · ${e.name}`,sub:`Semana ${fd(w)} al ${fd(w+6)} · ${MODE7[e.mode]} · ${p?'Pagado el '+fd(p.day):'Borrador'}${c.advAvail-desc>0?` · Quedan ${money(c.advAvail-desc)} de adelantos para la próxima semana`:''}`,cols:['Día','Concepto','Efectivo','Transferencia','Importe'],rows,totals:['','Neto a pagar','','',neto]})};
+/* ---------- resumen semanal de la empresa (PDF para Camilo) ---------- */
+function weekData(w){const a=w,b=Math.min(w+6,TODAY),pt=payTot(a,b),ops=DB.ops.filter(o=>o.status!=='Cancelado'&&o.delDay!=null&&inRange(o.delDay,a,b)),trips=DB.ops.filter(o=>o.basural&&inRange(o.pickDay,a,b)),fuel=DB.fuel.filter(f=>inRange(f.day,a,b)),exp=DB.exp.filter(x=>inRange(x.day,a,b)&&!x.empId&&!x.loanId),pays=DB.pay.filter(p=>p.week===w);
+ return{a,b,pt,ops,trips,fuel,exp,pays}}
+ACT.weekPdf=async()=>{const w=S.wk!=null?S.wk:weekStart(TODAY),D=weekData(w);toast('Preparando el resumen…');
+ try{await needLib('pdf');const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth();let y=50;const T=t=>pdfTxt(String(t));
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(T('Conte Nic · Resumen de la semana'),40,y);y+=18;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90);doc.text(T(`Del ${fd(D.a)} al ${fd(D.b)} · generado el ${fd(TODAY)}`),40,y);doc.setTextColor(0);y+=18;
+  const tbl=(title,head,body,foot)=>{doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(T(title),40,y+14);doc.autoTable({startY:y+20,head:[head.map(T)],body:body.map(r=>r.map(T)),foot:foot?[foot.map(T)]:undefined,theme:'grid',styles:{fontSize:9,cellPadding:4},headStyles:{fillColor:[23,33,43]},footStyles:{fillColor:[240,240,236],textColor:20,fontStyle:'bold'},margin:{left:40,right:40}});y=doc.lastAutoTable.finalY+12};
+  const acc=[...ACCTS.map(k=>['Transf '+(ACCT_L[k]||k),D.pt[k]||{n:0,v:0}]),['Efectivo',D.pt.Efectivo]];
+  tbl('Ingresos por cuenta',['Cuenta','Pagos','Monto'],acc.map(([l,x])=>[l,x.n,money(x.v)]),['Total','',money(acc.reduce((s,[,x])=>s+x.v,0))]);
+  tbl('Trabajo de cada chofer',['Chofer','Entregas','Recambios','Otros servicios','Retiros','Basurales','Facturado'],DB.drivers.map(d=>{const l=D.ops.filter(o=>o.driverId===d.id);return[d.name,l.filter(o=>o.type==='Alquiler').reduce((s,o)=>s+o.qty,0),l.filter(o=>o.type==='Recambio').length,l.filter(o=>o.type==='Servicio'||o.type==='Movimiento').length,DB.ops.filter(o=>o.pickDriverId===d.id&&inRange(o.pickDay,D.a,D.b)&&!o.closedByRecambio).length,D.trips.filter(o=>o.pickDriverId===d.id).length,money(l.reduce((s,o)=>s+o.price,0))]}));
+  tbl('Basurales',['Basural','Descargas','Costo'],BASURALES.map(bn=>{const l=D.trips.filter(o=>o.basural===bn);return[bn+(isConv(bn)?' (convenio)':''),l.reduce((s,o)=>s+(o.ingCount!=null?o.ingCount:o.cids.length),0),money(l.reduce((s,o)=>s+tripCostFast(o),0))]}));
+  tbl('Sueldos',['Empleado','Neto','Efectivo','Transferencia'],D.pays.map(p=>[DB.emps.find(e=>e.id===p.empId).name,money(p.cash+p.transfer),money(p.cash),money(p.transfer)]),['Total',money(D.pays.reduce((s,p)=>s+p.cash+p.transfer,0)),money(D.pays.reduce((s,p)=>s+p.cash,0)),money(D.pays.reduce((s,p)=>s+p.transfer,0))]);
+  tbl('Gastos y combustible',['Concepto','Monto'],[['Combustible ('+num(D.fuel.reduce((s,f)=>s+f.liters,0),0)+' L)',money(D.fuel.reduce((s,f)=>s+f.amount,0))],...Object.entries(D.exp.reduce((m,x)=>{m[x.cat]=(m[x.cat]||0)+x.amount;return m},{})).map(([k,v])=>[k,money(v)])]);
+  if(!D.pays.length){doc.setFontSize(9);doc.setTextColor(110);doc.text(T('Los sueldos de esta semana todavía no se pagaron (se pagan viernes y sábado).'),40,y+10)}
+  saveFile(`resumen-semana-${dOut(w)}.pdf`,doc.output('blob'))}catch(e){toast('No se pudo generar el PDF.')}};
+/* ---------- Inicio: indicadores del día, autorizaciones y cambios del día ---------- */
+const IMPORTANT=/canceló|pasó el pedido|pendiente de ayer|autoriz|precio|devolución|corrigió|reprogram|anuló|eliminó|retiro anticipado|pendiente de confirmación/i;
+const _vIni8=VIEWS.inicio;
+VIEWS.inicio=()=>{let h=_vIni8();const t3=h.indexOf('<div class="tiles tiles3x">'),i=t3<0?h.indexOf('</header>')+9:h.indexOf('</section>',t3)+10,y=prevWork(TODAY);
+ const ind=d=>{const ops=DB.ops.filter(o=>o.status!=='Cancelado');const pt=payTot(d,d);return{ag:ops.filter(o=>o.createdDay===d).length,ent:ops.filter(o=>o.delDay===d&&o.type!=='Extensión').reduce((s,o)=>s+(o.type==='Alquiler'?o.qty:1),0),ret:ops.filter(o=>o.pickDay===d&&!o.closedByRecambio).length,bas:ops.filter(o=>o.pickDay===d&&o.basural).length,canc:DB.ops.filter(o=>o.status==='Cancelado'&&o.cancelDay===d).length,ef:pt.Efectivo.v,tr:ACCTS.reduce((s,k)=>s+(pt[k]?pt[k].v:0),0),pend:DB.ops.filter(o=>preDel(o)&&o.reqDay<=d&&o.status!=='Cancelado'&&o.type!=='Extensión').length}};
+ const T=ind(TODAY),Y=ind(y),L=[['Pedidos agendados','ag'],['Contenedores y servicios entregados','ent'],['Retiros','ret'],['Viajes a basurales','bas'],['Cancelaciones','canc'],['Cobrado en efectivo','ef',1],['Transferencias','tr',1],['Pendientes de entrega','pend']];
+ const tab=`<section class="block"><div class="sechead"><h2 class="sec">Indicadores del día</h2>${inR('Administración')?`<button class="btn sm" data-act="weekPdf">${ic('doc')}Resumen de la semana (PDF)</button>`:''}</div><div class="tbl-wrap"><table class="dense ind"><thead><tr><th>Indicador</th><th class="r">Hoy</th><th class="r">${cap(DIAS[dow(y)])} ${fs(y)}</th><th class="r">Diferencia</th></tr></thead><tbody>${L.map(([l,k,m])=>{const d=T[k]-Y[k];return `<tr><td>${l}</td><td class="r tnum"><b>${m?money(T[k]):T[k]}</b></td><td class="r tnum muted">${m?money(Y[k]):Y[k]}</td><td class="r tnum" style="color:var(--${d>0?'ok':d<0?'bad':'muted'})">${d>0?'+':d<0?'−':''}${d?(m?money(Math.abs(d)):Math.abs(d)):'='}</td></tr>`}).join('')}</tbody></table></div></section>`;
+ const au=DB.auths.filter(a=>a.st==='Pendiente'),auth=inR('Administración')&&au.length?`<section class="block"><div class="sechead"><h2 class="sec" style="color:var(--warn)">${ic('alert')}Autorizaciones pendientes</h2></div><div class="list">${au.map(a=>`<div><span><b>${a.kind}</b> · ${opn(a.opId)} ${esc(cust(O(a.opId)).name)}<br><small>${esc(a.by)} pidió pasar de ${money(a.from)} a ${money(a.to)} · ${fs(a.day)} ${fmin(a.min)}</small></span><span class="inrow" style="flex:none"><button class="btn sm ghost" data-act="authNo" data-id="${a.id}">Rechazar</button><button class="btn sm pri" data-act="authOk" data-id="${a.id}">Autorizar</button></span></div>`).join('')}</div></section>`:'';
+ const ch=DB.audit.filter(x=>Math.floor(x.t/1440)===TODAY&&IMPORTANT.test(x.text)).sort((a,b)=>b.t-a.t).slice(0,8);
+ const chg=`<section class="block"><div class="sechead"><h2 class="sec">Cambios del día</h2><button class="btn sm ghost" data-act="goView" data-v="auditoria">Ver historial</button></div>${ch.length?`<div class="list">${ch.map(x=>`<div><span>${esc(x.text)}</span><small class="tnum">${fmin(x.t%1440)}</small></div>`).join('')}</div>`:'<p class="muted">Hoy no hubo cancelaciones, cambios de fecha ni de precio.</p>'}</section>`;
+ return h.slice(0,i)+auth+tab+chg+h.slice(i)};
+Object.assign(ACT,{
+ authOk:d=>{const a=DB.auths.find(x=>x.id===+d.id),o=O(a.opId);a.st='Autorizado';o.price=a.to;audNow(`${S.user.name} autorizó el cambio de precio de ${opn(o.id)}: ${money(a.from)} → ${money(a.to)}`,o.id);render();toast('Precio actualizado.')},
+ authNo:d=>{const a=DB.auths.find(x=>x.id===+d.id);a.st='Rechazado';audNow(`${S.user.name} rechazó el cambio de precio de ${opn(a.opId)}`,a.opId);render();toast('Pedido de cambio rechazado.')}
+});
+/* seed de cambios del día para que se vean */
+(function(){const l=DB.ops.filter(o=>preDel(o)&&o.reqDay===TODAY&&!o.driverId&&o.status!=='Cancelado');
+ const t0=TODAY*1440;const push=(m,u,t,ref)=>DB.audit.push({t:t0+m,user:u,text:t,ref});
+ if(l[1]){const o=l[1];o.prioAyer=true;push(8*60+5,'Belén',`Belén reprogramó ${opn(o.id)} como pendiente de ayer (problema de la empresa)`,o.id)}
+ const c=DB.ops.find(o=>preDel(o)&&o.reqDay>TODAY&&o.status!=='Cancelado');if(c){c.status='Cancelado';c.cancelReason='El cliente lo pospuso para enero';c.cancelDay=TODAY;c.cids.forEach(id=>{const k=C(id);if(k&&k.opId===c.id)k.opId=null});c.cids=[];push(9*60+12,'Belén',`Belén canceló el pedido ${opn(c.id)}: El cliente lo pospuso para enero`,c.id)}
+ const p=DB.ops.find(o=>preDel(o)&&o.reqDay>=TODAY&&o.status!=='Cancelado'&&o.price>0&&o.type==='Alquiler');if(p){DB.auths.push({id:++DB.seq.auth,kind:'Cambio de precio',opId:p.id,from:p.price,to:p.price-15000,by:'Belén',day:TODAY,min:9*60+40,st:'Pendiente'});push(9*60+40,'Belén',`Belén pidió autorización para cambiar el precio de ${opn(p.id)} de ${money(p.price)} a ${money(p.price-15000)}`,p.id)}
+ DB.audit=DB.audit.filter(x=>x.text)})();
+/* ---------- historial: solo lo importante y por fecha ---------- */
+S.af.imp=S.af.imp==null?true:S.af.imp;S.af.d=S.af.d||'';
+vAud=function(){const q=norm(S.af.q),dd=S.af.d?dIn(S.af.d):null,list=DB.audit.filter(h=>(!S.af.u||h.user===S.af.u)&&(!q||norm(h.text).includes(q))&&(!S.af.imp||!/cambió el orden del tablero|actualizó la observación/.test(h.text))&&(dd==null||Math.floor(h.t/1440)===dd)).sort((a,b)=>b.t-a.t),users=[...new Set(DB.audit.map(h=>h.user))];
+ return pageHead('Historial de cambios','Cada acción queda registrada con usuario, fecha y hora')+`
+ <div class="filters"><input class="inp grow" id="afq" data-f="af.q" value="${esc(S.af.q)}" placeholder="Buscar: CN-056, #000582, pago…" aria-label="Buscar en el historial"><label class="chip" style="gap:6px">Fecha<input type="date" data-f="af.d" value="${esc(S.af.d)}" max="${dOut(TODAY)}" style="border:0;background:transparent;color:inherit;font:inherit;min-height:0"></label>${S.af.d?'<button class="btn sm ghost" data-act="set" data-k="af.d" data-v="">Todas las fechas</button>':''}<select class="sel" id="afu" data-f="af.u" aria-label="Usuario"><option value="">Todos los usuarios</option>${users.map(u=>`<option ${S.af.u===u?'selected':''}>${esc(u)}</option>`).join('')}</select><label class="chip" style="gap:8px"><input type="checkbox" data-chg="afImp" ${S.af.imp?'checked':''}>Solo lo importante</label></div>
+ <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Usuario</th><th>Acción</th></tr></thead><tbody>
+ ${list.slice(0,200).map(h=>`<tr ${typeof h.ref==='number'?`data-act="openOp" data-id="${h.ref}" tabindex="0"`:typeof h.ref==='string'?`data-act="openCont" data-id="${h.ref}" tabindex="0"`:''}><td class="tnum">${fd(Math.floor(h.t/1440))}</td><td class="tnum">${fmin(h.t%1440)}</td><td><b>${esc(h.user)}</b></td><td>${IMPORTANT.test(h.text)?'<span class="dot warn" style="margin-right:6px"></span>':''}${esc(h.text)}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">Sin registros.</td></tr>`}
+ </tbody></table></div>${list.length>200?`<p class="note">Mostrando los 200 más recientes de ${list.length}.</p>`:''}<p class="note">“Solo lo importante” oculta los movimientos de rutina (orden del tablero, observaciones). Los marcados con punto son cancelaciones, cambios de fecha o de precio y autorizaciones.</p>`};
+VIEWS.auditoria=vAud;
+LIVE.afImp=t=>{S.af.imp=t.checked;render()};
+/* ---------- clientes: no duplicar y no borrar si tiene ventas ---------- */
+const _dCust=dCust;
+dCust=function(id){const h=_dCust(id),c=CU(id),has=DB.ops.some(o=>o.customerId===id);if(!can.cust())return h;
+ const sec=`<div class="dsec"><h3>Eliminar cliente</h3>${has?`<p class="muted">No se puede eliminar: tiene pedidos cargados. Si está duplicado, avisá a Administración para unirlo con el otro.</p>`:`<p class="muted">No tiene pedidos. Se puede eliminar.</p><div><button class="btn danger" data-act="delCust" data-id="${id}">Eliminar cliente</button></div>`}</div>`;
+ const k=h.lastIndexOf('</div>');return h.slice(0,k)+sec+h.slice(k)};
+ACT.delCust=d=>{const c=CU(+d.id);if(DB.ops.some(o=>o.customerId===c.id))return toast('Tiene pedidos: no se puede eliminar.');confirmDlg(`¿Eliminar a ${c.name}?`,'No tiene pedidos. Queda en el historial que se eliminó.','Sí, eliminar',()=>{DB.customers.splice(DB.customers.indexOf(c),1);audNow(`${S.user.name} eliminó el cliente ${c.name} (sin pedidos)`);S.drawer=null;toast('Cliente eliminado.')},true)};
+DB.customers.push({id:++DB.seq.cust,name:'Francisco Zabala',phone:'351 555-0199',email:'',obs:'Cargado sin pedidos (ejemplo para eliminar)',cuit:'',addrs:[mkAddr('Villa Allende','Río de Janeiro 455','Centro',true)],company:false});
+/* ---------- contenedores: columna chofer ---------- */
+const lastDrv=c=>{const o=c.opId?O(c.opId):null;return o&&c.place==='En calle'?dname(o.driverId):''};
+const _vCont8=VIEWS.contenedores;
+VIEWS.contenedores=()=>{let h=_vCont8();const calle=S.cf.pl==='En calle';
+ h=h.replace('<th>Barrio · localidad</th>','<th>Barrio · localidad</th><th>Chofer</th>').replace(/(<tr data-act="openCont" data-id="([^"]+)"[\s\S]*?)(<td class="tnum">[^<]*<\/td><td class="tnum[^"]*">)/g,(m,pre,id,tail)=>`${pre}<td>${esc(lastDrv(C(id)))||'<span class="muted">—</span>'}</td>${tail}`).replace('colspan="7" class="empty">No hay contenedores','colspan="8" class="empty">No hay contenedores');
+ if(calle)h=h.replace('<th>Estado</th><th>Ubicación</th>','').replace(/(<tr data-act="openCont"[^>]*><td>[\s\S]*?<\/td>)<td>[\s\S]*?<\/td><td>[\s\S]*?<\/td>/g,'$1');
+ return h};
+ACT.contExp=d=>{const l=contList(),f=S.cf;exportTable({fmt:d.fmt,landscape:true,file:`contenedores-${f.pl?fname(f.pl)+'-':''}${dOut(TODAY)}`,title:`Contenedores${f.pl?' · '+f.pl:''}`,sub:`${l.length} contenedores al ${fd(TODAY)}${f.st?' · '+f.st:''}${f.size?' · '+f.size+' m3':''}${f.loc?' · '+f.loc:''}`,
+ cols:['Contenedor','Medida','Cliente','Barrio · localidad','Chofer','Entrega','Retiro previsto'],rows:l.map(({c,op,cu,a})=>{const calle=c.place==='En calle';return[c.id+' | '+c.detail,c.size+' m3',calle&&cu?cu.name:c.place,calle&&a?(a.barrio!=='Centro'?a.barrio+' · ':'')+a.loc:'',lastDrv(c),calle&&op?fd(op.delDay):'',calle&&op?fd(op.plannedPickup):'']})})};
+/* ---------- choferes: el contador es solo de contenedores; los otros servicios aparte ---------- */
+const _vChof8=VIEWS.choferes;
+VIEWS.choferes=()=>{let h=_vChof8();const[a,b]=range(S.dp);
+ DB.drivers.forEach(d=>{const cont=DB.ops.filter(o=>o.status!=='Cancelado'&&((o.driverId===d.id&&inRange(o.delDay,a,b)&&(o.type==='Alquiler'||o.type==='Recambio'||o.type==='Movimiento'))||(o.pickDriverId===d.id&&inRange(o.pickDay,a,b)&&!o.closedByRecambio))).length;
+  const sv={};DB.ops.forEach(o=>{if(o.status!=='Cancelado'&&o.type==='Servicio'&&o.driverId===d.id&&inRange(o.delDay,a,b))sv[o.svc]=(sv[o.svc]||0)+1});
+  const re=new RegExp(`(data-act="dsel" data-id="${d.id}" data-t=""[\\s\\S]*?<span class="drv-big"><b>)(\\d+)(</b><span class="muted">)servicios`);
+  h=h.replace(re,`$1${cont}$3servicios de contenedores`);
+  const chips=Object.entries(sv).map(([k,n])=>`<span class="svmini" style="--sc:${(SVCS[k]||SVCS.Contenedor).c}">${esc(k)} <b>${n}</b></span>`).join('');
+  const st=h.indexOf(`data-act="dsel" data-id="${d.id}" data-t="" role="button"`),fu=st<0?-1:h.indexOf('<span class="muted">'+ic('fuel'),st);
+  if(fu>=0&&chips)h=h.slice(0,fu)+`<span class="svminis">${chips}</span>`+h.slice(fu)});
+ return h};
+/* ---------- Telegram a 7 y 3 días ---------- */
+Object.assign(DB.cfg.chqAv,{canal:'Telegram',dias:7,dia1:false,dias2:3});
+const _vChq8=VIEWS.cheques;
+VIEWS.cheques=()=>_vChq8().replace('>y el día anterior</label>','>y otro aviso 3 días antes</label>');
+/* ---------- devoluciones y corrección del contenedor entregado ---------- */
+const _mOp8=mOp;
+mOp=function(){let h=_mOp8();const o=O(S.modal.id);if(!o||!inR('Administración'))return h;
+ const acts=`${o.paid>0?`<button class="btn sm" data-act="refundDlg" data-id="${o.id}">${ic('swap')}Registrar devolución</button>`:''}${o.status==='Realizado'&&o.cids.length&&o.type!=='Servicio'?`<button class="btn sm" data-act="fixContDlg" data-id="${o.id}">${ic('box')}Corregir contenedor entregado</button>`:''}`;
+ if(!acts)return h;const k=h.indexOf('<div class="m-foot">');return k<0?h:h.slice(0,k)+`<div class="m-body" style="padding-top:0"><div class="inrow" style="flex-wrap:wrap">${acts}</div>${(o.refunds||[]).map(r=>`<p class="note">Devolución ${money(r.amt)} · ${esc(r.medio)} · ${fs(r.day)} · ${esc(r.mot)}</p>`).join('')}</div>`+h.slice(k)};
+DIALOGS.refund=()=>{const o=O(S.dialog.id);return `<div class="m-head"><div><p class="eyebrow">${opn(o.id)} · ${esc(cust(o).name)}</p><h2>Registrar devolución</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><div class="fgrid"><label class="fld"><span>Monto</span><input id="rf-a" inputmode="numeric" value="${o.paid}"></label><label class="fld"><span>Cómo se devolvió</span><select id="rf-m">${PAYOUT.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="fld full"><span>Motivo</span><input id="rf-r" placeholder="Ej.: se canceló después de pagar"></label></div><p class="note">El pedido queda con ese saldo. Si fue en efectivo, sale de la caja.</p><div id="rf-err"></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="refundSave">${ic('check')}Registrar</button></div>`};
+DIALOGS.fixcont=()=>{const o=O(S.dialog.id);return `<div class="m-head"><div><p class="eyebrow">${opn(o.id)} · ${esc(cust(o).name)}</p><h2>Corregir contenedor entregado</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><p>Figura <b class="cname">${o.cids[0]}</b>. Si en la foto se ve otro número, elegí el correcto: el que estaba anotado vuelve a donde estaba.</p><div class="fgrid"><label class="fld full"><span>Contenedor correcto</span><select id="fx-c">${DB.containers.filter(c=>c.id!==o.cids[0]&&(!c.opId||c.place!=='En calle')).map(c=>`<option value="${c.id}">${cname(c)} · ${esc(c.place)}</option>`).join('')}</select></label></div></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="fixContSave">${ic('check')}Corregir</button></div>`};
+Object.assign(ACT,{
+ refundDlg:d=>{S.dialog={t:'refund',id:+d.id};renderLayers()},fixContDlg:d=>{S.dialog={t:'fixcont',id:+d.id};renderLayers()},
+ refundSave:()=>{const o=O(S.dialog.id),a=+digits(byId('rf-a').value),m=byId('rf-m').value,r=byId('rf-r').value.trim();if(!a||a>o.paid||!r){byId('rf-err').innerHTML='<p class="err">Monto hasta lo pagado y motivo.</p>';return}
+  o.refunds=o.refunds||[];o.refunds.push({amt:a,medio:m,mot:r,day:TODAY});o.paid-=a;if(o.payParts){let left=a;for(let i=o.payParts.length-1;i>=0&&left>0;i--){const t=Math.min(left,o.payParts[i].amt);o.payParts[i].amt-=t;left-=t}o.payParts=o.payParts.filter(p=>p.amt>0)}
+  DB.exp.push({id:++DB.seq.exp,day:TODAY,cat:'Devoluciones',sub:'Devolución a cliente',medio:m,amount:a,desc:`Devolución ${opn(o.id)} · ${cust(o).name}: ${r}`,receipt:'',user:S.user.name});
+  audNow(`${S.user.name} registró una devolución de ${money(a)} a ${cust(o).name} (${opn(o.id)}): ${r}`,o.id);S.dialog=null;render();toast(`Devolución de ${money(a)} registrada.`)},
+ fixContSave:()=>{const o=O(S.dialog.id),old=C(o.cids[0]),nw=C(byId('fx-c').value);
+  old.opId=null;old.place='Lote Paraguay';mv(TODAY,nowMin(),old.id,`Corrección: no estaba en ${cust(o).name} (${opn(o.id)})`,'disponible',o.id);
+  nw.opId=o.id;nw.place='En calle';mv(TODAY,nowMin(),nw.id,`Corrección: es el que se entregó a ${cust(o).name} (${opn(o.id)})`,'entregado',o.id);o.cids=[nw.id,...o.cids.slice(1)];
+  audNow(`${S.user.name} corrigió el contenedor de ${opn(o.id)}: ${old.id} → ${nw.id}`,o.id);S.dialog=null;render();toast(`Corregido: ${nw.id}.`)}
+});
+MODALS.op=mOp;
 
 render();
 </script>
