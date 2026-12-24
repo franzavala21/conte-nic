@@ -3,8 +3,9 @@
 Demo navegable del sistema interno para **Conte Nic** (alquiler de contenedores en Sierras Chicas, Córdoba).
 Sirve para mostrarle al dueño cómo funcionaría el sistema antes de desarrollar la versión completa.
 
-> Todos los datos son **ficticios** y se generan al abrir la página, tomando la fecha del día como "hoy".
-> Los cambios que se hacen en la demo no se guardan: al recargar vuelve al estado inicial.
+> La demo arranca **sin datos de prueba**: solo trae la configuración (usuarios, choferes, camiones, servicios, cuentas, basurales, contenedores y obradores). Los pedidos, clientes y pagos se cargan desde cero para probar.
+> Los cambios no se guardan: al recargar vuelve al estado inicial. El botón **Borrar todo** (abajo a la izquierda, solo Administración) la vacía sin recargar.
+> La versión con datos ficticios está en el commit `158721e`.
 
 ## Cómo abrirla
 
@@ -17,6 +18,11 @@ También se puede publicar con **GitHub Pages** (Settings → Pages → Deploy f
 
 - `docs/modelo-de-datos.html`: diagrama interactivo de las tablas y sus relaciones, recorrido de un pedido, datos que se calculan y cómo se importa el Excel.
 - `db/schema.prisma`: el mismo modelo en Prisma (PostgreSQL), validado. La conexión va en `prisma.config.ts` (variable `DATABASE_URL` en un `.env`).
+
+## Versión 7.1 · sin datos de prueba
+
+- La demo arranca vacía, con los contenedores y obradores disponibles en Simonna, y numera los pedidos desde #000001.
+- Botón **Borrar todo** para Administración: vacía lo cargado sin recargar la página.
 
 ## Versión 7 · respuestas del 19/11, dudas de Mili (4/12) y anotaciones del 16/12
 

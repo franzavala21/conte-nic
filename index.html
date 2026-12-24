@@ -64,7 +64,7 @@ button{font:inherit;color:inherit}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--f-cond);background:var(--accent);color:#fff;flex:none}
 .me b{display:block;color:#fff}
 .me small{color:var(--side-muted)}
-.me button{min-height:36px;border:1px solid #33475A;background:transparent;color:var(--side-ink);border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.me{display:flex;flex-direction:column;gap:8px}.me button{min-height:36px;border:1px solid #33475A;background:transparent;color:var(--side-ink);border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
 .me button:hover{background:#2C3E50}
 
 .main{min-width:0;padding:0 28px 56px}
@@ -1889,12 +1889,12 @@ function shell(){
  <aside class="side ${S.navOpen?'open':''}">
   <div class="brand"><span class="logo">${LOGO}</span><div><b>Conte Nic</b><small>Soluciones en contenedores</small></div></div>
   <nav class="nav" aria-label="Secciones">${navHtml(c)}</nav>
-  <div class="me"><div class="me-row"><span class="av">${initials(S.user.name)}</span><div><b>${esc(S.user.name)}</b><small>${esc(S.user.role)}</small></div></div><button data-act="logout">Cambiar de usuario</button></div>
+  <div class="me"><div class="me-row"><span class="av">${initials(S.user.name)}</span><div><b>${esc(S.user.name)}</b><small>${esc(S.user.role)}</small></div></div>${S.user.role==='Administración'?'<button data-act="wipeDlg">Borrar todo</button>':''}<button data-act="logout">Cambiar de usuario</button></div>
  </aside>
  <main class="main">
   <div class="top"><button class="menu" data-act="navToggle" aria-label="Abrir menú">${ic('menu')}</button>
    <div class="gs">${ic('search')}<input id="gq" data-live="gq" autocomplete="off" placeholder="¿Dónde está…? Buscá CN-056, un cliente o un pedido" aria-label="Buscar"><div id="gq-res" class="gs-res" hidden></div></div>
-   <span class="demo">Demo · datos ficticios</span></div>
+   <span class="demo">Demo · sin datos de prueba</span></div>
   ${VIEWS[S.view]()}
  </main></div>`;
 }
@@ -4794,6 +4794,26 @@ Object.assign(ACT,{
   audNow(`${S.user.name} corrigió el contenedor de ${opn(o.id)}: ${old.id} → ${nw.id}`,o.id);S.dialog=null;render();toast(`Corregido: ${nw.id}.`)}
 });
 MODALS.op=mOp;
+
+/* ===== Versión sin datos de prueba: deja solo la configuración ===== */
+function wipeData(){
+ ['customers','ops','moves','audit','claims','fuel','invs','exp','kms','vdocs','compras','stockMoves','cheques','chCierres','pay','rends','tbOrd','hours','loans','auths','salExtra'].forEach(k=>DB[k]=[]);
+ DB.cierres={};DB.salAdj={};DB.remAnul={};
+ DB.containers.forEach(c=>{c.place='Simonna';c.placeNote='';c.opId=null;c.obs='';c.state='Disponible'});
+ DB.obradores.forEach(o=>Object.assign(o,{state:'Disponible',place:PLACES.includes(o.place)&&o.place!=='En calle'?o.place:'Simonna',cid:null,addrId:null,opId:null,from:null,to:null,contract:'',photos:0,hist:[],obs:''}));
+ Object.values(DB.stk).forEach(s=>{s.buys=[];s.adj=[];s.start=TODAY});
+ DB.provs=DB.provs.filter(p=>p.active).map(p=>({...p,open:0,openDay:TODAY}));
+ DB.ypfOpen=0;DB.ypfOpenDay=TODAY;
+ DB.cfg.abono=[];DB.cfg.cajaStart=0;
+ DB.onTruck={};DB.startSit=Object.fromEntries(DB.drivers.map(d=>[d.id,'vacio']));
+ DB.users.forEach(u=>u.last=TODAY);
+ DB.seq.op=0;
+}
+wipeData();
+
+DIALOGS.wipe=()=>`<div class="m-head"><div><p class="eyebrow">Demo</p><h2>Borrar todo</h2></div><button class="x" data-act="closeDialog" aria-label="Cerrar">${ic('x')}</button></div><div class="m-body"><p>Se borran los clientes, pedidos, pagos, caja, gastos, sueldos, combustible e historial que cargaste para probar.</p><p class="muted">Quedan los usuarios, choferes, servicios, cuentas, contenedores y obradores. Los contenedores vuelven a Simonna.</p></div><div class="m-foot"><button class="btn ghost" data-act="closeDialog">Volver</button><button class="btn pri big" data-act="wipeOk">${ic('check')}Borrar todo</button></div>`;
+ACT.wipeDlg=()=>{S.dialog={t:'wipe'};renderLayers()};
+ACT.wipeOk=()=>{wipeData();S.dialog=null;render();toast('Listo: la demo quedó sin datos.')};
 
 render();
 </script>
